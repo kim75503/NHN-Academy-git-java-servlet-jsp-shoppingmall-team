@@ -20,21 +20,21 @@ public class LoginPostController implements BaseController {
     @Override
     public String execute(HttpServletRequest req, HttpServletResponse resp) {
         //todo#13-2 로그인 구현, session은 60분동안 유지됩니다.
-        String userId = req.getParameter("userId");
-        String userPassword = req.getParameter("userPassword");
+        String userId = req.getParameter("user_id");
+        String userPassword = req.getParameter("user_password");
 
         try{
             User user = userService.doLogin(userId, userPassword);
 
-            HttpSession session = req.getSession();
+            HttpSession session = req.getSession(true);
             session.setAttribute("user", user);
             session.setMaxInactiveInterval(60 * 60);
 
-            return "shop/main/index";
+            return "redirect:/index.do";
         }catch (UserNotFoundException e){
             req.setAttribute("loginFail", true);
             req.setAttribute("errorMessage", e.getMessage());
-            return "shop/login/login";
+            return "shop/login/login_form";
         }
     }
 }

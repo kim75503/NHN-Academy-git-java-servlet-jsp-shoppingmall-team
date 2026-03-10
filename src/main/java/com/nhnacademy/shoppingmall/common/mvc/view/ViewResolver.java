@@ -29,7 +29,7 @@ public class ViewResolver {
 
     public boolean isRedirect(String viewName){
         //todo#6-2 REDIRECT_PREFIX가 포함되어 있는지 체크 합니다.
-        return viewName.toLowerCase().contains(REDIRECT_PREFIX);
+        return viewName.toLowerCase().startsWith(REDIRECT_PREFIX);
     }
 
     public String getRedirectUrl(String viewName){

@@ -35,7 +35,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void updateUser(User user) {
         //todo#4-3 회원수정
-        if(userRepository.countByUserId(user.getUserId())< 0){
+        if(userRepository.countByUserId(user.getUserId()) == 0){
             throw new UserNotFoundException("존재하지 않은 아이디 입니다.");
         }
         userRepository.update(user);
@@ -44,7 +44,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void deleteUser(String userId) {
         //todo#4-4 회원삭제
-        if(userRepository.countByUserId(userId)< 0){
+        if(userRepository.countByUserId(userId) == 0){
             throw new UserNotFoundException("존재하지 않은 아이디 입니다.");
         }
         userRepository.deleteByUserId(userId);
