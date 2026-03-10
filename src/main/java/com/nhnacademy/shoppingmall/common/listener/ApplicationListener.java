@@ -43,11 +43,7 @@ public class ApplicationListener implements ServletContextListener {
             DbConnectionThreadLocal.setSqlError(true);
             throw new RuntimeException(e);
         }finally {
-            try{
-                DbConnectionThreadLocal.reset();
-            }catch (SQLException e){
-                throw new RuntimeException(e);
-            }
+            DbConnectionThreadLocal.reset();
         }
 
     }

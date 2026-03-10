@@ -65,11 +65,7 @@ public class FrontServlet extends HttpServlet {
             }
         }finally {
             //todo#7-4 connection을 반납합니다.
-            try {
-                DbConnectionThreadLocal.reset();
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
+            DbConnectionThreadLocal.reset();
         }
     }
 
