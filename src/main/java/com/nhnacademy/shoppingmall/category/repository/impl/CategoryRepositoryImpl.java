@@ -1,0 +1,106 @@
+package com.nhnacademy.shoppingmall.category.repository.impl;
+
+import com.nhnacademy.shoppingmall.category.domain.Category;
+import com.nhnacademy.shoppingmall.category.repository.CategoryRepository;
+import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class CategoryRepositoryImpl implements CategoryRepository {
+
+    @Override
+    public int save(Category category) {
+        String sql = "insert into categories(category_name, sort_order) values (?, ?)";
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, category.getCategoryName());
+            ps.setInt(2, category.getSortOrder());
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public int update(Category category) {
+        String sql = "update categories set category_name = ?, sort_order = ? where category_id = ?";
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, category.getCategoryName());
+            ps.setInt(2, category.getSortOrder());
+            ps.setInt(3, category.getCategoryId());
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public int deleteById(int categoryId) {
+        String sql = "delete from categories where category_id = ?";
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, categoryId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public Optional<Category> findById(int categoryId) {
+        String sql = "select category_id, category_name, sort_order from categories where category_id = ?";
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, categoryId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(new Category(
+                            rs.getInt("category_id"),
+                            rs.getString("category_name"),
+                            rs.getInt("sort_order")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return Optional.empty();
+    }
+
+    @Override
+    public List<Category> findAllOrderBySortOrderAsc() {
+        String sql = "select category_id, category_name, sort_order from categories order by sort_order asc";
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        List<Category> categories = new ArrayList<>();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                categories.add(new Category(
+                        rs.getInt("category_id"),
+                        rs.getString("category_name"),
+                        rs.getInt("sort_order")
+                ));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return categories;
+    }
+}

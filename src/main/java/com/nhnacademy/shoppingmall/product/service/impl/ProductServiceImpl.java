@@ -1,0 +1,78 @@
+package com.nhnacademy.shoppingmall.product.service.impl;
+
+import com.nhnacademy.shoppingmall.product.domain.Product;
+import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
+import com.nhnacademy.shoppingmall.product.service.ProductService;
+import com.nhnacademy.shoppingmall.productcategory.repository.ProductCategoryRepository;
+
+import java.util.List;
+
+public class ProductServiceImpl implements ProductService {
+    private final ProductRepository productRepository;
+    private final ProductCategoryRepository productCategoryRepository;
+
+    public ProductServiceImpl(ProductRepository productRepository,
+                              ProductCategoryRepository productCategoryRepository) {
+        this.productRepository = productRepository;
+        this.productCategoryRepository = productCategoryRepository;
+    }
+
+    @Override
+    public void saveProduct(Product product, List<Integer> categoryIds) {
+        validateCategoryIds(categoryIds);
+
+        int productId = productRepository.saveAndGetId(product);
+
+        for (Integer categoryId : categoryIds) {
+            productCategoryRepository.save(productId, categoryId);
+        }
+    }
+
+    @Override
+    public void updateProduct(Product product, List<Integer> categoryIds) {
+        validateCategoryIds(categoryIds);
+
+        productRepository.update(product);
+        productCategoryRepository.deleteByProductId(product.getProductId());
+
+        for (Integer categoryId : categoryIds) {
+            productCategoryRepository.save(product.getProductId(), categoryId);
+        }
+    }
+
+    @Override
+    public void deleteProduct(int productId) {
+        productCategoryRepository.deleteByProductId(productId);
+        productRepository.deleteById(productId);
+    }
+
+    @Override
+    public Product getProduct(int productId) {
+        return productRepository.findById(productId).orElse(null);
+    }
+
+    @Override
+    public List<Product> getProducts(int page, int size) {
+        int offset = (page - 1) * size;
+        return productRepository.findAll(offset, size);
+    }
+
+    @Override
+    public long getTotalCount() {
+        return productRepository.totalCount();
+    }
+
+    @Override
+    public List<Integer> getCategoryIdsByProductId(int productId) {
+        return productCategoryRepository.findCategoryIdsByProductId(productId);
+    }
+
+    private void validateCategoryIds(List<Integer> categoryIds) {
+        if (categoryIds == null || categoryIds.isEmpty()) {
+            throw new RuntimeException("상품은 최소 1개의 카테고리에 속해야 합니다.");
+        }
+        if (categoryIds.size() > 3) {
+            throw new RuntimeException("상품은 최대 3개의 카테고리에만 속할 수 있습니다.");
+        }
+    }
+}
