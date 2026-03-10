@@ -1,5 +1,7 @@
 package com.nhnacademy.shoppingmall.common.mvc.controller;
 
+import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
+import com.nhnacademy.shoppingmall.common.mvc.exception.ControllerNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.servlet.ServletContext;
@@ -31,28 +33,51 @@ public class ControllerFactory {
          * 3. @RequestMapping(method = RequestMapping.Method.GET,value = {"/index.do","/main.do"}) 처럼 value는 String 배열일 수 있습니다.
          *  즉 /index.do, /main.do -> IndexController로 맵핑 됩니다.
          */
+        for(Class<?> clazz : c){
+            try{
+                Object controller = clazz.getDeclaredConstructor().newInstance();
 
+                RequestMapping mapping = clazz.getAnnotation(RequestMapping.class);
 
+                if(mapping == null){
+                    continue;
+                }
+
+                String method = mapping.method().name();
+                String[] values = mapping.value();
+
+                for(String path : values){
+                    String key = getKey(method, path);
+                    beanMap.put(key, controller);
+                }
+            }catch (Exception e){
+                throw new RuntimeException(e);
+            }
+        }
         //#todo5-2 ctx(ServletContext)에  attribute를 추가합니다. -> key : CONTEXT_CONTROLLER_FACTORY_NAME, value : ControllerFactory
-
+        ctx.setAttribute(CONTEXT_CONTROLLER_FACTORY_NAME, this);
     }
 
     private Object getBean(String key){
         //todo#5-3 beanMap에서 controller 객체를 반환 합니다.
 
-        return null;
+        return beanMap.get(key);
     }
 
     public Object getController(HttpServletRequest request){
         //todo#5-4 request의 method, servletPath를 이용해서 Controller 객체를 반환합니다.
-
-        return null;
+        return getController(request.getMethod(), request.getServletPath());
     }
 
     public Object getController(String method, String path){
         //todo#5-5 method, path를 이용해서 Controller 객체를 반환 합니다.
 
-        return null;
+        String key = getKey(method, path);
+        Object controller = getBean(key);
+        if(controller == null){
+            throw new ControllerNotFoundException(key);
+        }
+        return getBean(key);
     }
 
     private String getKey(String method, String path){
@@ -60,6 +85,6 @@ public class ControllerFactory {
         //ex GET-/index.do
         //ex POST-/loginAction.do
 
-        return "";
+        return method + "-" + path;
     }
 }

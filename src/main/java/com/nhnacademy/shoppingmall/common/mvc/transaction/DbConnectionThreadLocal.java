@@ -40,14 +40,12 @@ public class DbConnectionThreadLocal {
         //todo#2-4 사용이 완료된 connection은 close를 호출하여 connection pool에 반환합니다.
         Connection connection = getConnection();
         if(connection != null && !connection.isClosed()){
-            try{
-                if(getSqlError()){
+            try (connection) {
+                if (getSqlError()) {
                     connection.rollback();
-                }else {
+                } else {
                     connection.commit();
                 }
-            }finally {
-                connection.close();
             }
         }
         //todo#2-5 getSqlError() 에러가 존재하면 rollback 합니다.
