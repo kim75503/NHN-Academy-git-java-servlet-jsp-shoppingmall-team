@@ -42,7 +42,9 @@
                         <c:choose>
                             <c:when test="${not empty sessionScope.user}">
                                 <strong class="me-3 text-warning">${sessionScope.user.userName}님</strong>
-                                <a class="btn btn-outline-light me-2" href="/logout.do">로그아웃</a>
+                                <form action="/logoutAction.do" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-light me-2">로그아웃</button>
+                                </form>
                             </c:when>
                             <c:otherwise>
                                 <a class="btn btn-outline-light me-2" href="/login.do">로그인</a>
