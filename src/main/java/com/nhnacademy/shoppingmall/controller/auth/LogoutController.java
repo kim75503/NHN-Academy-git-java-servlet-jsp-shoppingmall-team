@@ -18,7 +18,7 @@ public class LogoutController implements BaseController {
         if(session != null ){
             session.invalidate();
         }
-        return "redirect:/login.do";
+        return "redirect:/index.do";
     }
 
 

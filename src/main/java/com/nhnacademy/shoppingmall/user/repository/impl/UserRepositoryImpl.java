@@ -1,7 +1,7 @@
 package com.nhnacademy.shoppingmall.user.repository.impl;
 
+
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
-import com.nhnacademy.shoppingmall.common.util.DbUtils;
 import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -20,7 +20,7 @@ public class UserRepositoryImpl implements UserRepository {
           해당 코드는 SQL Injection이 발생합니다. SQL Injection이 발생하지 않도록 수정하세요.
          */
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql ="select user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at from users where user_id= ? and user_password = ?" ;
+        String sql ="select user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at from Users where user_id= ? and user_password = ?" ;
         log.debug("sql:{}",sql);
 
 
@@ -52,7 +52,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public Optional<User> findById(String userId) {
         //todo#3-2 회원조회
-        String sql = "select * from users where user_id=?";
+        String sql = "select * from Users where user_id=?";
         log.debug("findById:{}", sql);
         Connection connection = DbConnectionThreadLocal.getConnection();
 
@@ -82,7 +82,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public int save(User user) {
         //todo#3-3 회원등록, executeUpdate()을 반환합니다.
-        String sql = "insert into users(user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at) values (?,?,?,?,?,?,?,?)";
+        String sql = "insert into Users(user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at) values (?,?,?,?,?,?,?,?)";
         Connection connection = DbConnectionThreadLocal.getConnection();
 
         try(PreparedStatement ps = connection.prepareStatement(sql)){
@@ -111,7 +111,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public int deleteByUserId(String userId) {
         //todo#3-4 회원삭제, executeUpdate()을 반환합니다.
-        String sql = "DELETE FROM users WHERE user_id = ?";
+        String sql = "DELETE FROM Users WHERE user_id = ?";
         Connection conn = DbConnectionThreadLocal.getConnection();
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
@@ -130,7 +130,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public int update(User user) {
         //todo#3-5 회원수정, executeUpdate()을 반환합니다.
-        String sql = "UPDATE users SET user_name = ?, user_password = ?, user_birth = ?, user_auth = ?, user_point = ? WHERE user_id = ?";
+        String sql = "UPDATE Users SET user_name = ?, user_password = ?, user_birth = ?, user_auth = ?, user_point = ? WHERE user_id = ?";
         Connection conn = DbConnectionThreadLocal.getConnection();
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
@@ -154,7 +154,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public int updateLatestLoginAtByUserId(String userId, LocalDateTime latestLoginAt) {
         //todo#3-6, 마지막 로그인 시간 업데이트, executeUpdate()을 반환합니다.
-        String sql ="update users set latest_login_at = ? where user_id = ?";
+        String sql ="update Users set latest_login_at = ? where user_id = ?";
         Connection connection = DbConnectionThreadLocal.getConnection();
         try(PreparedStatement ps = connection.prepareStatement(sql)){
             ps.setTimestamp(1, Timestamp.valueOf(latestLoginAt));
@@ -168,7 +168,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public int countByUserId(String userId) {
         //todo#3-7 userId와 일치하는 회원의 count를 반환합니다.
-        String sql = "select count(*) as cnt from users where user_id = ? ";
+        String sql = "select count(*) as cnt from Users where user_id = ? ";
         Connection connection = DbConnectionThreadLocal.getConnection();
         try(PreparedStatement ps = connection.prepareStatement(sql)){
             ps.setString(1, userId);
