@@ -1,0 +1,43 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
+<h1>상품 등록</h1>
+
+<form method="post" action="${pageContext.request.contextPath}/admin/product/registerAction.do">
+  <div>
+    <label>상품명</label>
+    <input type="text" name="productName" required>
+  </div>
+
+  <div>
+    <label>가격</label>
+    <input type="number" name="productPrice" required>
+  </div>
+
+  <div>
+    <label>재고</label>
+    <input type="number" name="productStock" required>
+  </div>
+
+  <div>
+    <label>썸네일 이미지</label>
+    <input type="text" name="thumbImage">
+  </div>
+
+  <div>
+    <label>상세 이미지</label>
+    <input type="text" name="detailImage">
+  </div>
+
+  <div>
+    <label>카테고리</label>
+    <c:forEach var="category" items="${categories}">
+      <label>
+        <input type="checkbox" name="categoryIds" value="${category.categoryId}">
+          ${category.categoryName}
+      </label>
+    </c:forEach>
+  </div>
+
+  <button type="submit">등록</button>
+</form>

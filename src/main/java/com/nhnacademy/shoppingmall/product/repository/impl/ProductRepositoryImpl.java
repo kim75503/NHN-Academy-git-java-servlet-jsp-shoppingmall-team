@@ -1,0 +1,164 @@
+package com.nhnacademy.shoppingmall.product.repository.impl;
+
+import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
+import com.nhnacademy.shoppingmall.product.domain.Product;
+import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class ProductRepositoryImpl implements ProductRepository {
+
+    @Override
+    public int save(Product product) {
+        String sql = "insert into products(product_name, product_price, product_stock, thumb_image, detail_image) values (?, ?, ?, ?, ?)";
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, product.getProductName());
+            ps.setInt(2, product.getProductPrice());
+            ps.setInt(3, product.getProductStock());
+            ps.setString(4, product.getThumbImage());
+            ps.setString(5, product.getDetailImage());
+
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public int update(Product product) {
+        String sql = "update products set product_name = ?, product_price = ?, product_stock = ?, thumb_image = ?, detail_image = ? where product_id = ?";
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, product.getProductName());
+            ps.setInt(2, product.getProductPrice());
+            ps.setInt(3, product.getProductStock());
+            ps.setString(4, product.getThumbImage());
+            ps.setString(5, product.getDetailImage());
+            ps.setInt(6, product.getProductId());
+
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public int deleteById(int productId) {
+        String sql = "delete from products where product_id = ?";
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, productId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public Optional<Product> findById(int productId) {
+        String sql = "select product_id, product_name, product_price, product_stock, thumb_image, detail_image from products where product_id = ?";
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, productId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(new Product(
+                            rs.getInt("product_id"),
+                            rs.getString("product_name"),
+                            rs.getInt("product_price"),
+                            rs.getInt("product_stock"),
+                            rs.getString("thumb_image"),
+                            rs.getString("detail_image")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return Optional.empty();
+    }
+
+    @Override
+    public List<Product> findAll(int offset, int size) {
+        String sql = "select product_id, product_name, product_price, product_stock, thumb_image, detail_image " +
+                "from products order by product_id desc limit ?, ?";
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        List<Product> products = new ArrayList<>();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, offset);
+            ps.setInt(2, size);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    products.add(new Product(
+                            rs.getInt("product_id"),
+                            rs.getString("product_name"),
+                            rs.getInt("product_price"),
+                            rs.getInt("product_stock"),
+                            rs.getString("thumb_image"),
+                            rs.getString("detail_image")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return products;
+    }
+
+    @Override
+    public long totalCount() {
+        String sql = "select count(*) as cnt from products";
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getLong("cnt");
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return 0;
+    }
+
+    @Override
+    public int saveAndGetId(Product product) {
+        String sql = "insert into products(product_name, product_price, product_stock, thumb_image, detail_image) values (?, ?, ?, ?, ?)";
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, product.getProductName());
+            ps.setInt(2, product.getProductPrice());
+            ps.setInt(3, product.getProductStock());
+            ps.setString(4, product.getThumbImage());
+            ps.setString(5, product.getDetailImage());
+
+            ps.executeUpdate();
+
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        throw new RuntimeException("product id 생성 실패");
+    }
+}
