@@ -16,15 +16,13 @@ CREATE TABLE User_Addresses (
                                 address_id     INT AUTO_INCREMENT PRIMARY KEY,
                                 user_id        VARCHAR(50),
                                 address_detail VARCHAR(500) NOT NULL,
-                                PRIMARY KEY (address_id)
                                 FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
 
 -- 카테고리 테이블
 CREATE TABLE Categories (
                             category_id   INT AUTO_INCREMENT PRIMARY KEY,
-                            category_name VARCHAR(50) NOT NULL,
-                            PRIMARY KEY (category_id)
+                            category_name VARCHAR(50) NOT NULL
 );
 
 -- 상품 테이블
@@ -34,8 +32,7 @@ CREATE TABLE Products (
                           product_price INT NOT NULL,
                           product_stock INT NOT NULL,
                           thumb_image   VARCHAR(500) NULL,
-                          detail_image  VARCHAR(500) NULL,
-                          PRIMARY KEY (product_id)
+                          detail_image  VARCHAR(500) NULL
 );
 
 -- 상품-카테고리 매핑 테이블
@@ -43,7 +40,6 @@ CREATE TABLE Product_Category (
                                   pc_id       INT AUTO_INCREMENT PRIMARY KEY,
                                   product_id  INT,
                                   category_id INT,
-                                  PRIMARY KEY (pc_id)
                                   FOREIGN KEY (product_id) REFERENCES Products(product_id),
                                   FOREIGN KEY (category_id) REFERENCES Categories(category_id)
 );
@@ -54,8 +50,8 @@ CREATE TABLE Orders (
                         user_id      VARCHAR(50),
                         total_amount INT NOT NULL,
                         ordered_at   DATETIME DEFAULT NOW(),
-                        PRIMARY KEY (order_id)
                         FOREIGN KEY (user_id) REFERENCES Users(user_id)
+
 );
 
 -- 주문 상세 테이블
@@ -65,7 +61,6 @@ CREATE TABLE Order_Details (
                                product_id   INT,
                                quantity     INT NOT NULL,
                                unit_price   INT NOT NULL,
-                               PRIMARY KEY (detail_id)
                                FOREIGN KEY (order_id) REFERENCES Orders(order_id),
                                FOREIGN KEY (product_id) REFERENCES Products(product_id)
 );
@@ -77,6 +72,5 @@ CREATE TABLE Point_History (
                                amount      INT NOT NULL,
                                description VARCHAR(200) NOT NULL,
                                created_at  DATETIME DEFAULT NOW(),
-                               PRIMARY KEY(history_id)
                                FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
