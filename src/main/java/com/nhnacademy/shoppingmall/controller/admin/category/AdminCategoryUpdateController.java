@@ -18,6 +18,6 @@ public class AdminCategoryUpdateController implements BaseController {
     public String execute(HttpServletRequest req, HttpServletResponse resp) {
         int categoryId = Integer.parseInt(req.getParameter("categoryId"));
         req.setAttribute("category", categoryService.getCategory(categoryId));
-        return "admin/category/category_update";
+        return "/admin/category/category_update";
     }
 }

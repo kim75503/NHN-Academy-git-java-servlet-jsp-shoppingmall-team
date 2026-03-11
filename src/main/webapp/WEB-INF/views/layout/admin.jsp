@@ -34,6 +34,12 @@
                 <a href="/admin/user/list.do" class="list-group-item list-group-item-action bg-transparent border-0 py-3 ${currentPath.contains('user') ? 'active' : ''}">
                     <i class="bi bi-people me-2"></i> 회원 관리
                 </a>
+                <a href="/admin/product/list.do" class="list-group-item list-group-item-action bg-transparent border-0 py-3 ${currentPath.contains('product') ? 'active' : ''}">
+                    <i class="bi bi-cart-check me-2"></i> 상품 관리
+                </a>
+                <a href="/admin/category/list.do" class="list-group-item list-group-item-action bg-transparent border-0 py-3 ${currentPath.contains('category') ? 'active' : ''}">
+                    <i class="bi bi-cart-check me-2"></i> 카테고리 관리
+                </a>
                 <a href="/admin/order/list.do" class="list-group-item list-group-item-action bg-transparent border-0 py-3 ${currentPath.contains('order') ? 'active' : ''}">
                     <i class="bi bi-cart-check me-2"></i> 주문 관리
                 </a>

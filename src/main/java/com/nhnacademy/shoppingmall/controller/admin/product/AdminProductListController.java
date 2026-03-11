@@ -36,6 +36,6 @@ public class AdminProductListController implements BaseController {
         req.setAttribute("currentPage", page);
         req.setAttribute("totalPage", totalPage);
 
-        return "admin/product/product_list";
+        return "/admin/product/product_list";
     }
 }

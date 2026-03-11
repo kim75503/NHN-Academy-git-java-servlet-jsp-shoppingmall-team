@@ -29,6 +29,6 @@ public class AdminProductUpdateController implements BaseController {
         req.setAttribute("categories", categoryService.getCategories());
         req.setAttribute("selectedCategoryIds", productService.getCategoryIdsByProductId(productId));
 
-        return "admin/product/product_update";
+        return "/admin/product/product_update";
     }
 }

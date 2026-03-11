@@ -17,6 +17,6 @@ public class AdminCategoryListController implements BaseController {
     @Override
     public String execute(HttpServletRequest req, HttpServletResponse resp) {
         req.setAttribute("categories", categoryService.getCategories());
-        return "admin/category/category_list";
+        return "/admin/category/category_list";
     }
 }

@@ -10,6 +10,6 @@ public class AdminCategoryRegisterController implements BaseController {
 
     @Override
     public String execute(HttpServletRequest req, HttpServletResponse resp) {
-        return "admin/category/category_register";
+        return "/admin/category/category_register";
     }
 }

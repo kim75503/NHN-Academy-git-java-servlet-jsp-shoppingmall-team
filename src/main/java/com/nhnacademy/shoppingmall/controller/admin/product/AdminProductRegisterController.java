@@ -17,6 +17,6 @@ public class AdminProductRegisterController implements BaseController {
     @Override
     public String execute(HttpServletRequest req, HttpServletResponse resp) {
         req.setAttribute("categories", categoryService.getCategories());
-        return "admin/product/product_register";
+        return "/admin/product/product_register";
     }
 }
