@@ -1,5 +1,5 @@
 <%-- /WEB-INF/views/shop/mypage/address_list.jsp --%>
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
 <div class="d-flex justify-content-between align-items-center mb-4">

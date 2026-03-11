@@ -2,8 +2,11 @@ package com.nhnacademy.shoppingmall.user.repository.impl;
 
 
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
+import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.repository.UserRepository;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 
 import java.sql.*;
@@ -181,4 +184,85 @@ public class UserRepositoryImpl implements UserRepository {
         }
     }
 
+    @Override
+    public int updatePoint(String userId, int amount) {
+        String sql = "update Users set user_point = user_point + ? where user_id = ?";
+
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try(PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, amount);
+            ps.setString(2, userId);
+
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public Page<User> findAll(int page, int pageSize) {
+        String sql = "select user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at "
+                + "from Users order by created_at desc limit ? offset ?";
+
+        String countSql = "select count(*) from Users";
+
+        int offset = (page - 1) * pageSize;
+
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        List<User> userList = new ArrayList<>();
+        long totalCount = 0;
+
+        try(PreparedStatement psmt = connection.prepareStatement(sql)) {
+            psmt.setInt(1, pageSize);
+            psmt.setInt(2, offset);
+
+            try(ResultSet rs = psmt.executeQuery()) {
+                while(rs.next()) {
+                    userList.add(new User(
+                            rs.getString("user_id"),
+                            rs.getString("user_name"),
+                            rs.getString("user_password"),
+                            rs.getString("user_birth"),
+                            User.Auth.valueOf(rs.getString("user_auth")),
+                            rs.getInt("user_point"),
+                            rs.getTimestamp("created_at").toLocalDateTime(),
+                            rs.getTimestamp("latest_login_at") != null ? rs.getTimestamp("latest_login_at").toLocalDateTime() : null
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        try(PreparedStatement psmt = connection.prepareStatement(countSql);
+            ResultSet rs = psmt.executeQuery()) {
+            if(rs.next()) {
+                totalCount = rs.getLong(1);
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return new Page<>(userList, totalCount);
+    }
+
+    @Override
+    public int countByAllUser() {
+        String sql = "select count(*) from Users";
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        int totalCount = 0;
+        try(PreparedStatement psmt = connection.prepareStatement(sql);
+            ResultSet rs = psmt.executeQuery()) {
+
+            if (rs.next()) {
+                totalCount = rs.getInt(1);
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return totalCount;
+    }
 }
