@@ -1,5 +1,6 @@
 package com.nhnacademy.shoppingmall.product.domain;
 
+import jakarta.servlet.http.Part;
 import lombok.Getter;
 
 @Getter

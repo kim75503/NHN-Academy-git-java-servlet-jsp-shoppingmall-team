@@ -1,5 +1,6 @@
 package com.nhnacademy.shoppingmall.product.service.impl;
 
+import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
 import com.nhnacademy.shoppingmall.product.service.ProductService;
@@ -65,6 +66,16 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public List<Integer> getCategoryIdsByProductId(int productId) {
         return productCategoryRepository.findCategoryIdsByProductId(productId);
+    }
+
+    @Override
+    public Page<Product> getProductPage(int page, int size) {
+        int offset = (page - 1) * size;
+
+        List<Product> products = productRepository.findAll(offset, size);
+        long totalCount = productRepository.totalCount();
+
+        return new Page<>(products, totalCount);
     }
 
     private void validateCategoryIds(List<Integer> categoryIds) {
