@@ -15,7 +15,7 @@ public class ProductCategoryRepositoryImpl implements ProductCategoryRepository 
 
     @Override
     public int save(int productId, int categoryId) {
-        String sql = "insert into product_category(product_id, category_id) values (?, ?)";
+        String sql = "insert into Product_Category(product_id, category_id) values (?, ?)";
         Connection connection = DbConnectionThreadLocal.getConnection();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -29,7 +29,7 @@ public class ProductCategoryRepositoryImpl implements ProductCategoryRepository 
 
     @Override
     public int deleteByProductId(int productId) {
-        String sql = "delete from product_category where product_id = ?";
+        String sql = "delete from Product_Category where product_id = ?";
         Connection connection = DbConnectionThreadLocal.getConnection();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -42,7 +42,7 @@ public class ProductCategoryRepositoryImpl implements ProductCategoryRepository 
 
     @Override
     public List<Integer> findCategoryIdsByProductId(int productId) {
-        String sql = "select category_id from product_category where product_id = ?";
+        String sql = "select category_id from Product_Category where product_id = ?";
         Connection connection = DbConnectionThreadLocal.getConnection();
         List<Integer> categoryIds = new ArrayList<>();
 
@@ -63,7 +63,7 @@ public class ProductCategoryRepositoryImpl implements ProductCategoryRepository 
 
     @Override
     public int countByProductId(int productId) {
-        String sql = "select count(*) as cnt from product_category where product_id = ?";
+        String sql = "select count(*) as cnt from Product_Category where product_id = ?";
         Connection connection = DbConnectionThreadLocal.getConnection();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {

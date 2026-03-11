@@ -2,10 +2,13 @@ package com.nhnacademy.shoppingmall.common.mvc.controller;
 
 import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
 import com.nhnacademy.shoppingmall.common.mvc.exception.ControllerNotFoundException;
+import com.nhnacademy.shoppingmall.common.mvc.servlet.TransactionalProxy;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
+
+import javax.transaction.Transactional;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -42,13 +45,19 @@ public class ControllerFactory {
                 if(mapping == null){
                     continue;
                 }
+                Object proxyController = controller;
+
+                if (controller instanceof BaseController baseController
+                        && clazz.isAnnotationPresent(Transactional.class)) {
+                    proxyController = new TransactionalProxy(baseController);
+                }
 
                 String method = mapping.method().name();
                 String[] values = mapping.value();
 
                 for(String path : values){
                     String key = getKey(method, path);
-                    beanMap.put(key, controller);
+                    beanMap.put(key, proxyController);
                 }
             }catch (Exception e){
                 throw new RuntimeException(e);

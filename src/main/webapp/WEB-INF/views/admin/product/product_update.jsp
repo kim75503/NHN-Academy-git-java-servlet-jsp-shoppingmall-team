@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
-<h2>상품 수정</h2>
+<h1>상품 수정</h1>
 
 <form method="post" action="${pageContext.request.contextPath}/admin/product/updateAction.do">
     <input type="hidden" name="productId" value="${product.productId}">

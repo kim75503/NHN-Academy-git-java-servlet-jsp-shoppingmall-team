@@ -16,7 +16,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
 
     @Override
     public int save(Category category) {
-        String sql = "insert into categories(category_name, sort_order) values (?, ?)";
+        String sql = "insert into Categories(category_name, sort_order) values (?, ?)";
         Connection connection = DbConnectionThreadLocal.getConnection();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -30,7 +30,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
 
     @Override
     public int update(Category category) {
-        String sql = "update categories set category_name = ?, sort_order = ? where category_id = ?";
+        String sql = "update Categories set category_name = ?, sort_order = ? where category_id = ?";
         Connection connection = DbConnectionThreadLocal.getConnection();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -45,7 +45,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
 
     @Override
     public int deleteById(int categoryId) {
-        String sql = "delete from categories where category_id = ?";
+        String sql = "delete from Categories where category_id = ?";
         Connection connection = DbConnectionThreadLocal.getConnection();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -58,7 +58,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
 
     @Override
     public Optional<Category> findById(int categoryId) {
-        String sql = "select category_id, category_name, sort_order from categories where category_id = ?";
+        String sql = "select category_id, category_name, sort_order from Categories where category_id = ?";
         Connection connection = DbConnectionThreadLocal.getConnection();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -82,7 +82,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
 
     @Override
     public List<Category> findAllOrderBySortOrderAsc() {
-        String sql = "select category_id, category_name, sort_order from categories order by sort_order asc";
+        String sql = "select category_id, category_name, sort_order from Categories order by sort_order asc";
         Connection connection = DbConnectionThreadLocal.getConnection();
 
         List<Category> categories = new ArrayList<>();

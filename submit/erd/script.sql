@@ -22,7 +22,8 @@ CREATE TABLE User_Addresses (
 -- 카테고리 테이블
 CREATE TABLE Categories (
                             category_id   INT AUTO_INCREMENT PRIMARY KEY,
-                            category_name VARCHAR(50) NOT NULL
+                            category_name VARCHAR(50) NOT NULL,
+                            sort_order    INT NOT NULL
 );
 
 -- 상품 테이블

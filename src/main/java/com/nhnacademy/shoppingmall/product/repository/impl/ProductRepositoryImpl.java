@@ -13,7 +13,7 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     @Override
     public int save(Product product) {
-        String sql = "insert into products(product_name, product_price, product_stock, thumb_image, detail_image) values (?, ?, ?, ?, ?)";
+        String sql = "insert into Products(product_name, product_price, product_stock, thumb_image, detail_image) values (?, ?, ?, ?, ?)";
         Connection connection = DbConnectionThreadLocal.getConnection();
 
         try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -31,7 +31,7 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     @Override
     public int update(Product product) {
-        String sql = "update products set product_name = ?, product_price = ?, product_stock = ?, thumb_image = ?, detail_image = ? where product_id = ?";
+        String sql = "update Products set product_name = ?, product_price = ?, product_stock = ?, thumb_image = ?, detail_image = ? where product_id = ?";
         Connection connection = DbConnectionThreadLocal.getConnection();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -50,7 +50,7 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     @Override
     public int deleteById(int productId) {
-        String sql = "delete from products where product_id = ?";
+        String sql = "delete from Products where product_id = ?";
         Connection connection = DbConnectionThreadLocal.getConnection();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -63,7 +63,7 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     @Override
     public Optional<Product> findById(int productId) {
-        String sql = "select product_id, product_name, product_price, product_stock, thumb_image, detail_image from products where product_id = ?";
+        String sql = "select product_id, product_name, product_price, product_stock, thumb_image, detail_image from Products where product_id = ?";
         Connection connection = DbConnectionThreadLocal.getConnection();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -91,7 +91,7 @@ public class ProductRepositoryImpl implements ProductRepository {
     @Override
     public List<Product> findAll(int offset, int size) {
         String sql = "select product_id, product_name, product_price, product_stock, thumb_image, detail_image " +
-                "from products order by product_id desc limit ?, ?";
+                "from Products order by product_id desc limit ?, ?";
         Connection connection = DbConnectionThreadLocal.getConnection();
 
         List<Product> products = new ArrayList<>();
@@ -138,7 +138,7 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     @Override
     public int saveAndGetId(Product product) {
-        String sql = "insert into products(product_name, product_price, product_stock, thumb_image, detail_image) values (?, ?, ?, ?, ?)";
+        String sql = "insert into Products(product_name, product_price, product_stock, thumb_image, detail_image) values (?, ?, ?, ?, ?)";
         Connection connection = DbConnectionThreadLocal.getConnection();
 
         try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {

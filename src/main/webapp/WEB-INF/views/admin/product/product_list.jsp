@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
-<h1>상품 목록</h1>
+<h1>상품 목록 관리</h1>
 
 <a href="${pageContext.request.contextPath}/admin/product/register.do">상품 등록</a>
 
