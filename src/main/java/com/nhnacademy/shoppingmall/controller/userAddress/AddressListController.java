@@ -24,8 +24,7 @@ public class AddressListController implements BaseController {
 
         List<UserAddress> addresses = addressService.getUserAddresses(user.getUserId());
         req.setAttribute("addresses", addresses);
-        req.setAttribute("mypage_view", "/WEB-INF/views/shop/mypage/address_list.jsp");
         
-        return "layout/mypage";
+        return "shop/mypage/address_list";
     }
 }

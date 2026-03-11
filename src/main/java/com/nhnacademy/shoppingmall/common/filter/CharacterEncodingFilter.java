@@ -6,7 +6,13 @@ import jakarta.servlet.annotation.WebInitParam;
 import java.io.IOException;
 
 
-@WebFilter(initParams = {@WebInitParam(name =  "encoding", value = "UTF-8")})
+@WebFilter(
+        filterName = "characterEncodingFilter",
+        urlPatterns = "/*",
+        initParams = {
+                @WebInitParam(name = "encoding", value = "UTF-8")
+        }
+)
 public class CharacterEncodingFilter  implements Filter {
 
     private String encoding;

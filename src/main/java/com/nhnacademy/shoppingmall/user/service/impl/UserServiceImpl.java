@@ -1,5 +1,6 @@
 package com.nhnacademy.shoppingmall.user.service.impl;
 
+import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.user.exception.UserAlreadyExistsException;
 import com.nhnacademy.shoppingmall.user.exception.UserNotFoundException;
 import com.nhnacademy.shoppingmall.user.service.UserService;
@@ -66,6 +67,16 @@ public class UserServiceImpl implements UserService {
 
         return user;
 
+    }
+
+    @Override
+    public Page<User> getAllUsers(int page, int pageSize) {
+        return userRepository.findAll(page, pageSize);
+    }
+
+    @Override
+    public int getAllUserCount() {
+        return userRepository.countByAllUser();
     }
 
 }

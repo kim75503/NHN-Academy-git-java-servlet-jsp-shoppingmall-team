@@ -1,5 +1,6 @@
 package com.nhnacademy.shoppingmall.user.service;
 
+import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.user.domain.User;
 
 public interface UserService {
@@ -13,5 +14,9 @@ public interface UserService {
     void deleteUser(String userId);
 
     User doLogin(String userId, String userPassword);
+
+    Page<User> getAllUsers(int page, int pageSize);
+
+    int getAllUserCount();
 
 }

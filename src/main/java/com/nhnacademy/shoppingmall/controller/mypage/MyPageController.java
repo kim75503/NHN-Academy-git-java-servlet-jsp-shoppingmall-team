@@ -15,9 +15,7 @@ public class MyPageController implements BaseController {
         if (user == null) {
             return "redirect:/login.do";
         }
-
-        req.setAttribute("mypage_view", "/WEB-INF/views/shop/mypage/dashboard_content.jsp");
         
-        return "/layout/mypage";
+        return "shop/mypage/index";
     }
 }

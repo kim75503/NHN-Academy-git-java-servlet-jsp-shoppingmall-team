@@ -2,6 +2,8 @@ package com.nhnacademy.shoppingmall.controller.auth;
 
 import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
 import com.nhnacademy.shoppingmall.common.mvc.controller.BaseController;
+import com.nhnacademy.shoppingmall.thread.channel.RequestChannel;
+import com.nhnacademy.shoppingmall.thread.request.impl.PointChannelRequest;
 import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.repository.impl.UserRepositoryImpl;
 import com.nhnacademy.shoppingmall.user.service.UserService;
@@ -35,13 +37,21 @@ public class SignUpPostController implements BaseController {
                 userPassword, 
                 userBirth, 
                 User.Auth.ROLE_USER,
-                1000000,
+                0,
                 LocalDateTime.now(), 
                 null
             );
 
             userService.saveUser(newUser);
             log.info("New user registered: {}", userId);
+
+            RequestChannel requestChannel = (RequestChannel) req.getServletContext().getAttribute("requestChannel");
+
+            if(requestChannel != null) {
+                PointChannelRequest pointChannelRequest = new PointChannelRequest(userId, 1000000, "회원가입 웰컴 포인트");
+                requestChannel.addRequest(pointChannelRequest);
+                log.debug("Welcome Point request added to channel : {}", userId);
+            }
 
             return "redirect:/login.do";
 
