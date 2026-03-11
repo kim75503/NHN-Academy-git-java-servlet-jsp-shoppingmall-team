@@ -14,7 +14,6 @@ import jakarta.servlet.http.HttpSession;
 
 import javax.transaction.Transactional;
 
-@Transactional
 @RequestMapping(method = RequestMapping.Method.POST,value = "/loginAction.do")
 public class LoginPostController implements BaseController {
 

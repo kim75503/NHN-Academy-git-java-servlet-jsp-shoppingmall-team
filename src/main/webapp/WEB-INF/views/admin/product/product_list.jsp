@@ -17,7 +17,7 @@
   </tr>
   </thead>
   <tbody>
-  <c:forEach var="product" items="${products}">
+  <c:forEach var="product" items="${productPage.content}">
     <tr>
       <td>${product.productId}</td>
       <td>${product.productName}</td>
@@ -45,3 +45,17 @@
   </c:forEach>
   </tbody>
 </table>
+
+<div style="margin-top:20px;">
+  <c:if test="${currentPage > 1}">
+    <a href="${pageContext.request.contextPath}/admin/product/list.do?page=${currentPage - 1}">이전</a>
+  </c:if>
+
+  <c:forEach begin="1" end="${totalPage}" var="i">
+    <a href="${pageContext.request.contextPath}/admin/product/list.do?page=${i}">[${i}]</a>
+  </c:forEach>
+
+  <c:if test="${currentPage < totalPage}">
+    <a href="${pageContext.request.contextPath}/admin/product/list.do?page=${currentPage + 1}">다음</a>
+  </c:if>
+</div>

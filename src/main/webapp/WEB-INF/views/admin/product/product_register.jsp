@@ -3,7 +3,10 @@
 
 <h1>상품 등록</h1>
 
-<form method="post" action="${pageContext.request.contextPath}/admin/product/registerAction.do">
+<form method="post"
+      action="${pageContext.request.contextPath}/admin/product/registerAction.do"
+      enctype="multipart/form-data">
+
   <div>
     <label>상품명</label>
     <input type="text" name="productName" required>
@@ -21,12 +24,12 @@
 
   <div>
     <label>썸네일 이미지</label>
-    <input type="text" name="thumbImage">
+    <input type="file" name="thumbImageFile">
   </div>
 
   <div>
     <label>상세 이미지</label>
-    <input type="text" name="detailImage">
+    <input type="file" name="detailImageFile">
   </div>
 
   <div>

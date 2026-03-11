@@ -6,6 +6,7 @@ import com.nhnacademy.shoppingmall.common.mvc.controller.BaseController;
 import com.nhnacademy.shoppingmall.common.mvc.controller.ControllerFactory;
 
 import com.nhnacademy.shoppingmall.common.util.DbUtils;
+import jakarta.servlet.annotation.MultipartConfig;
 import lombok.extern.slf4j.Slf4j;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -20,6 +21,11 @@ import java.sql.SQLException;
 
 @Slf4j
 @WebServlet(name = "frontServlet",urlPatterns = {"*.do"})
+@MultipartConfig(
+        fileSizeThreshold = 1024 * 1024,
+        maxFileSize = 1024 * 1024 * 10,
+        maxRequestSize = 1024 * 1024 * 20
+)
 public class FrontServlet extends HttpServlet {
     private ControllerFactory controllerFactory;
     private ViewResolver viewResolver;
@@ -37,7 +43,7 @@ public class FrontServlet extends HttpServlet {
     protected void service(HttpServletRequest req, HttpServletResponse resp){
         try{
             //todo#7-3 Connection pool로 부터 connection 할당 받습니다. connection은 Thread 내에서 공유됩니다.
-//            DbConnectionThreadLocal.initialize();
+            DbConnectionThreadLocal.initialize();
 
             BaseController baseController = (BaseController) controllerFactory.getController(req);
             String viewName = baseController.execute(req,resp);
@@ -55,19 +61,19 @@ public class FrontServlet extends HttpServlet {
                 rd.include(req, resp);
             }
         }catch (Exception e){
-            /*log.error("error:{}",e);
+            log.error("error:{}",e);
             DbConnectionThreadLocal.setSqlError(true);
             //todo#7-5 예외가 발생하면 해당 예외에 대해서 적절한 처리를 합니다.
             req.setAttribute("예외입니다.", e);
             try{
                 resp.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, e.getMessage());
             }catch (IOException ex){
-                throw new RuntimeException(ex);*/
+                throw new RuntimeException(ex);
             }
-      /*  }finally {
+        }finally {
             //todo#7-4 connection을 반납합니다.
             DbConnectionThreadLocal.reset();
-        }*/
+        }
     }
 
 }

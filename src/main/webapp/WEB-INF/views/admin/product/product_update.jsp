@@ -3,8 +3,13 @@
 
 <h1>상품 수정</h1>
 
-<form method="post" action="${pageContext.request.contextPath}/admin/product/updateAction.do">
+<form method="post"
+      action="${pageContext.request.contextPath}/admin/product/updateAction.do"
+      enctype="multipart/form-data">
+
     <input type="hidden" name="productId" value="${product.productId}">
+    <input type="hidden" name="existingThumbImage" value="${product.thumbImage}">
+    <input type="hidden" name="existingDetailImage" value="${product.detailImage}">
 
     <div>
         <label>상품명</label>
@@ -23,23 +28,19 @@
 
     <div>
         <label>썸네일 이미지</label>
-        <input type="text" name="thumbImage" value="${product.thumbImage}">
+        <input type="file" name="thumbImageFile">
     </div>
 
     <div>
         <label>상세 이미지</label>
-        <input type="text" name="detailImage" value="${product.detailImage}">
+        <input type="file" name="detailImageFile">
     </div>
 
     <div>
         <label>카테고리</label>
         <c:forEach var="category" items="${categories}">
             <label>
-                <input type="checkbox" name="categoryIds" value="${category.categoryId}"
-                <c:forEach var="selectedId" items="${selectedCategoryIds}">
-                       <c:if test="${selectedId == category.categoryId}">checked</c:if>
-                </c:forEach>
-                >
+                <input type="checkbox" name="categoryIds" value="${category.categoryId}">
                     ${category.categoryName}
             </label>
         </c:forEach>

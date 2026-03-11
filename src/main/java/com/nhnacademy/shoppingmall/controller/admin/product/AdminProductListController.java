@@ -2,6 +2,8 @@ package com.nhnacademy.shoppingmall.controller.admin.product;
 
 import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
 import com.nhnacademy.shoppingmall.common.mvc.controller.BaseController;
+import com.nhnacademy.shoppingmall.common.page.Page;
+import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.repository.impl.ProductRepositoryImpl;
 import com.nhnacademy.shoppingmall.product.service.ProductService;
 import com.nhnacademy.shoppingmall.product.service.impl.ProductServiceImpl;
@@ -19,15 +21,20 @@ public class AdminProductListController implements BaseController {
     public String execute(HttpServletRequest req, HttpServletResponse resp) {
         int page = 1;
         String pageParam = req.getParameter("page");
+
         if (pageParam != null && !pageParam.isBlank()) {
             page = Integer.parseInt(pageParam);
         }
 
         int size = 10;
 
-        req.setAttribute("products", productService.getProducts(page, size));
+        Page<Product> productPage = productService.getProductPage(page, size);
+
+        long totalPage = (productPage.getTotalCount() + size - 1) / size;
+
+        req.setAttribute("productPage", productPage);
         req.setAttribute("currentPage", page);
-        req.setAttribute("totalCount", productService.getTotalCount());
+        req.setAttribute("totalPage", totalPage);
 
         return "admin/product/product_list";
     }

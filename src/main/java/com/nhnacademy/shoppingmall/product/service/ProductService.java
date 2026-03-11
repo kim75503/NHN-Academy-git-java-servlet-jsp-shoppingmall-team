@@ -1,5 +1,6 @@
 package com.nhnacademy.shoppingmall.product.service;
 
+import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 
 import java.util.List;
@@ -12,4 +13,5 @@ public interface ProductService {
     List<Product> getProducts(int page, int size);
     long getTotalCount();
     List<Integer> getCategoryIdsByProductId(int productId);
+    Page<Product> getProductPage(int page, int size);
 }
