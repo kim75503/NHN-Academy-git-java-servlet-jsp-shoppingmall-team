@@ -20,7 +20,7 @@
     <div class="row">
         <nav class="col-md-2 d-none d-md-block sidebar p-3">
             <div class="mb-4 text-white text-center">
-                <h4>Admin Panel</h4>
+                <h4>관리자 페이지</h4>
                 <hr>
             </div>
             <div class="list-group list-group-flush">
@@ -28,14 +28,11 @@
                 <a href="/admin/index.do" class="list-group-item list-group-item-action bg-transparent border-0 py-3 ${currentPath.contains('index') ? 'active' : ''}">
                     <i class="bi bi-speedometer2 me-2"></i> 대시보드
                 </a>
-                <a href="/admin/product/list.do" class="list-group-item list-group-item-action bg-transparent border-0 py-3 ${currentPath.contains('product') ? 'active' : ''}">
-                    <i class="bi bi-box-seam me-2"></i> 상품 관리
-                </a>
                 <a href="/admin/user/list.do" class="list-group-item list-group-item-action bg-transparent border-0 py-3 ${currentPath.contains('user') ? 'active' : ''}">
                     <i class="bi bi-people me-2"></i> 회원 관리
                 </a>
                 <a href="/admin/product/list.do" class="list-group-item list-group-item-action bg-transparent border-0 py-3 ${currentPath.contains('product') ? 'active' : ''}">
-                    <i class="bi bi-cart-check me-2"></i> 상품 관리
+                    <i class="bi bi-box-seam me-2"></i> 상품 관리
                 </a>
                 <a href="/admin/category/list.do" class="list-group-item list-group-item-action bg-transparent border-0 py-3 ${currentPath.contains('category') ? 'active' : ''}">
                     <i class="bi bi-cart-check me-2"></i> 카테고리 관리
@@ -45,7 +42,7 @@
                 </a>
                 <hr class="text-secondary">
                 <a href="/index.do" class="list-group-item list-group-item-action bg-transparent border-0 py-3">
-                    <i class="bi bi-shop me-2"></i> 상단 쇼핑몰 가기
+                    <i class="bi bi-shop me-2"></i>쇼핑몰 가기
                 </a>
             </div>
         </nav>
