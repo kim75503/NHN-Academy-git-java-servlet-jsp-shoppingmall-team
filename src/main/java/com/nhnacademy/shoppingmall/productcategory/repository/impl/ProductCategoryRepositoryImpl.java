@@ -1,5 +1,6 @@
 package com.nhnacademy.shoppingmall.productcategory.repository.impl;
 
+import com.nhnacademy.shoppingmall.category.domain.Category;
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.productcategory.repository.ProductCategoryRepository;
 
@@ -79,5 +80,35 @@ public class ProductCategoryRepositoryImpl implements ProductCategoryRepository 
         }
 
         return 0;
+    }
+
+    @Override
+    public List<Category> findCategoriesByProductId(int productId) {
+        String sql = "select c.category_id, c.category_name, c.sort_order " +
+                "from Product_Category pc " +
+                "join Categories c on pc.category_id = c.category_id " +
+                "where pc.product_id = ? " +
+                "order by c.sort_order asc";
+
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        List<Category> categories = new ArrayList<>();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, productId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    categories.add(new Category(
+                            rs.getInt("category_id"),
+                            rs.getString("category_name"),
+                            rs.getInt("sort_order")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return categories;
     }
 }
