@@ -156,3 +156,4 @@
         </div>
     </div>
 </div>
+<jsp:include page="/WEB-INF/views/shop/common/recent_products.jsp" />

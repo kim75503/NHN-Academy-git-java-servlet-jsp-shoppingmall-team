@@ -12,5 +12,5 @@ public interface CategoryService {
     Category getCategory(int categoryId);
     List<Category> getCategories();
 
-/*    Page<Category> getCategoryPage(int page, int size);*/
+    Page<Category> getCategoryPage(int page, int size);
 }

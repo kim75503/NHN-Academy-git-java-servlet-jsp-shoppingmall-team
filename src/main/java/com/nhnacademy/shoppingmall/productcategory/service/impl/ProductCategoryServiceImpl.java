@@ -1,4 +1,5 @@
 package com.nhnacademy.shoppingmall.productcategory.service.impl;
+import com.nhnacademy.shoppingmall.category.domain.Category;
 import com.nhnacademy.shoppingmall.productcategory.repository.ProductCategoryRepository;
 import com.nhnacademy.shoppingmall.productcategory.service.ProductCategoryService;
 
@@ -33,5 +34,10 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
     @Override
     public int getCountByProductId(int productId) {
         return productCategoryRepository.countByProductId(productId);
+    }
+
+    @Override
+    public List<Category> getCategoriesByProductId(int productId) {
+        return productCategoryRepository.findCategoriesByProductId(productId);
     }
 }

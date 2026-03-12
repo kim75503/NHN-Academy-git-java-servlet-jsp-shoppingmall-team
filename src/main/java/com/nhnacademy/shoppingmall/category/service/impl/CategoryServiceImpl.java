@@ -3,6 +3,7 @@ package com.nhnacademy.shoppingmall.category.service.impl;
 import com.nhnacademy.shoppingmall.category.domain.Category;
 import com.nhnacademy.shoppingmall.category.repository.CategoryRepository;
 import com.nhnacademy.shoppingmall.category.service.CategoryService;
+import com.nhnacademy.shoppingmall.common.page.Page;
 
 import java.util.List;
 
@@ -37,6 +38,17 @@ public class CategoryServiceImpl implements CategoryService {
     public List<Category> getCategories() {
         return categoryRepository.findAllOrderBySortOrderAsc();
     }
+
+    @Override
+    public Page<Category> getCategoryPage(int page, int size) {
+        int offset = (page - 1) * size;
+        List<Category> categories = categoryRepository.findAllOrderBySortOrderAsc(offset, size);
+        long totalCount = categoryRepository.totalCount();
+
+        return new Page<>(categories, totalCount);
+    }
+
+
 
 
 }
