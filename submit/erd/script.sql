@@ -102,4 +102,4 @@ CREATE TABLE CartItem (
                               REFERENCES Products(product_id) ON DELETE CASCADE
 );
 
-show tables;
+select * from Users
