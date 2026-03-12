@@ -41,7 +41,7 @@
                     <i class="bi bi-cart3"></i>
                     <c:if test="${not empty sessionScope.cart}">
                         <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                                ${sessionScope.cart.size()}
+                                ${sessionScope.cart.size}
                         </span>
                     </c:if>
                 </a>

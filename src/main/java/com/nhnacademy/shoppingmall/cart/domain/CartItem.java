@@ -1,12 +1,10 @@
 package com.nhnacademy.shoppingmall.cart.domain;
 
-import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
-@Builder
 public class CartItem {
     private final int productId;
     private final String productName;
@@ -18,5 +16,12 @@ public class CartItem {
         this.productName = productName;
         this.price = price;
         this.quantity = quantity;
+    }
+
+    public void updateQuantity(int newQuantity) {
+        if (newQuantity < 1) {
+            throw new IllegalArgumentException("수량은 1개 이상이어야 합니다.");
+        }
+        this.quantity = newQuantity;
     }
 }

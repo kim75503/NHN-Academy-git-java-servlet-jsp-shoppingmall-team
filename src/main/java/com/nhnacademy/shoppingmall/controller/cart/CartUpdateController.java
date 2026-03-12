@@ -1,5 +1,6 @@
 package com.nhnacademy.shoppingmall.controller.cart;
 
+import com.nhnacademy.shoppingmall.cart.domain.Cart;
 import com.nhnacademy.shoppingmall.cart.domain.CartItem;
 import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
 import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping.Method;
@@ -26,20 +27,20 @@ public class CartUpdateController implements BaseController {
         int productId = Integer.parseInt(productIdStr);
 
         HttpSession session = req.getSession();
-        Map<Integer, CartItem> cart = (Map<Integer, CartItem>) session.getAttribute("cart");
+        Cart cart = (Cart) session.getAttribute("cart");
 
-        if (cart != null && cart.containsKey(productId)) {
-            CartItem item = cart.get(productId);
+        if (cart != null && cart.exists(productId)) {
+            CartItem item = cart.getItem(productId);
 
             if ("increase".equals(action)) {
-                item.setQuantity(item.getQuantity() + 1);
+                cart.updateQuantity(productId, item.getQuantity() + 1);
             } 
             else if ("decrease".equals(action)) {
 
                 if (item.getQuantity() > 1) {
-                    item.setQuantity(item.getQuantity() - 1);
+                    cart.updateQuantity(productId, item.getQuantity() - 1);
                 } else {
-                    cart.remove(productId);
+                    cart.removeItem(productId);
                 }
             }
         }

@@ -75,3 +75,31 @@ CREATE TABLE Point_History (
                                created_at  DATETIME DEFAULT NOW(),
                                FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
+
+CREATE TABLE Cart (
+                      cart_id     INT AUTO_INCREMENT PRIMARY KEY, -- 장바구니 고유 번호 (PK)
+                      user_id     VARCHAR(50) NOT NULL,           -- 사용자 아이디
+                      created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+                      UNIQUE KEY uk_user_id (user_id),
+                      CONSTRAINT fk_cart_user_id FOREIGN KEY (user_id)
+                          REFERENCES Users(user_id) ON DELETE CASCADE
+);
+
+CREATE TABLE CartItem (
+                          cart_item_id INT AUTO_INCREMENT PRIMARY KEY,
+                          cart_id      INT NOT NULL,
+                          product_id   INT NOT NULL,
+                          quantity     INT NOT NULL DEFAULT 1,
+                          created_at   DATETIME DEFAULT CURRENT_TIMESTAMP,
+                          updated_at   DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+                          UNIQUE KEY uk_cart_product (cart_id, product_id),
+
+                          CONSTRAINT fk_item_cart_id FOREIGN KEY (cart_id)
+                              REFERENCES Cart(cart_id) ON DELETE CASCADE,
+                          CONSTRAINT fk_item_product_id FOREIGN KEY (product_id)
+                              REFERENCES Products(product_id) ON DELETE CASCADE
+);
+
+show tables;
