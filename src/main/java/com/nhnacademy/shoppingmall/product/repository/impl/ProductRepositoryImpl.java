@@ -121,7 +121,7 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     @Override
     public long totalCount() {
-        String sql = "select count(*) as cnt from products";
+        String sql = "select count(*) as cnt from Products";
         Connection connection = DbConnectionThreadLocal.getConnection();
 
         try (PreparedStatement ps = connection.prepareStatement(sql);

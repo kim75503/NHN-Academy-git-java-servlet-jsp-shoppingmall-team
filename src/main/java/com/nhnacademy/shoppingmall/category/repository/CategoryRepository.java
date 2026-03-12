@@ -11,4 +11,5 @@ public interface CategoryRepository {
     int deleteById(int categoryId);
     Optional<Category> findById(int categoryId);
     List<Category> findAllOrderBySortOrderAsc();
+    long totalCount();
 }

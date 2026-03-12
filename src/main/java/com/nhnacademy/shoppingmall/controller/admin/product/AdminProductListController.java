@@ -30,7 +30,12 @@ public class AdminProductListController implements BaseController {
 
         Page<Product> productPage = productService.getProductPage(page, size);
 
-        long totalPage = (productPage.getTotalCount() + size - 1) / size;
+        long totalCount = productPage.getTotalCount();
+        int totalPage = (int) Math.ceil((double) totalCount / size);
+
+        if (totalPage == 0) {
+            totalPage = 1;
+        }
 
         req.setAttribute("productPage", productPage);
         req.setAttribute("currentPage", page);

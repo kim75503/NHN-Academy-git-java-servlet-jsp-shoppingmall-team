@@ -103,4 +103,23 @@ public class CategoryRepositoryImpl implements CategoryRepository {
 
         return categories;
     }
+
+
+    @Override
+    public long totalCount() {
+        String sql = "select count(*) as cnt from Categories";
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            if (rs.next()) {
+                return rs.getLong("cnt");
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return 0;
+    }
 }
