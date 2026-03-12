@@ -5,7 +5,7 @@
 
     <%-- 상단 헤더 섹션 --%>
     <div class="p-4 p-md-5 mb-4 rounded-3 bg-light border">
-        <h1 class="display-6 fw-bold mb-2">상품 목록</h1>
+        <h3 class="display-6 fw-bold mb-2">상품 목록</h3>
         <p class="lead mb-0 text-muted">
             원하는 상품을 선택해 상세 정보를 확인하고 장바구니에 담아보세요.
         </p>

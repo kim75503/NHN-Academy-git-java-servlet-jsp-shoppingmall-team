@@ -4,7 +4,7 @@
 <div class="container py-4">
 
     <div class="p-4 p-md-5 mb-4 rounded-3 bg-light border">
-        <h1 class="display-6 fw-bold mb-2">상품 목록</h1>
+        <h3 class="display-6 fw-bold mb-2">상품 목록</h3>
         <p class="lead mb-0 text-muted">
             원하는 상품을 선택해 상세 정보를 확인하고 장바구니에 담아보세요.
         </p>
@@ -46,7 +46,10 @@
                                 <p class="text-muted small mb-3">재고 ${product.productStock}개</p>
 
                                 <div class="mt-auto d-flex gap-2">
-                                    <form action="${pageContext.request.contextPath}/cart/add.do" method="post" class="flex-fill m-0">
+                                    <form action="${pageContext.request.contextPath}/cart/add.do"
+                                          method="post"
+                                          class="flex-fill m-0"
+                                          onsubmit="return addCart(this);">
                                         <input type="hidden" name="product_id" value="${product.productId}">
                                         <input type="hidden" name="quantity" value="1">
                                         <button type="submit" class="btn btn-outline-secondary w-100">
@@ -109,3 +112,32 @@
     </c:choose>
 
 </div>
+<jsp:include page="/WEB-INF/views/shop/common/recent_products.jsp" />
+<script>
+    function addCart(form) {
+        const formData = new FormData(form);
+        const url = form.action;
+
+        fetch(url, {
+            method: 'POST',
+            body: new URLSearchParams(formData)
+        })
+            .then(response => {
+                if (response.ok) {
+                    if (confirm("상품이 장바구니에 담겼습니다.\n장바구니로 이동하시겠습니까?")) {
+                        location.href = "${pageContext.request.contextPath}/cart/view.do";
+                    } else {
+                        console.log("계속 쇼핑하기 선택");
+                    }
+                } else {
+                    alert("장바구니 담기에 실패했습니다. 다시 시도해주세요.");
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("오류가 발생했습니다.");
+            });
+
+        return false;
+    }
+</script>
