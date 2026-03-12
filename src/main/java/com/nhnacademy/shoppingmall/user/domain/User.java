@@ -16,6 +16,7 @@ public class User {
     private int userPoint;
     private LocalDateTime createdAt;
     private LocalDateTime latestLoginAt;
+    public boolean isFirstLoginToday;
 
     public User (String userId, String userName, String userPassword, String userBirth, Auth userAuth, int userPoint, LocalDateTime createdAt, LocalDateTime latestLoginAt ){
         this.userId = userId;
@@ -60,6 +61,8 @@ public class User {
         return latestLoginAt;
     }
 
+    public boolean getFirstLoginToday() {return isFirstLoginToday;}
+
     public void setUserName(String userName) {
         this.userName = userName;
     }
@@ -79,6 +82,10 @@ public class User {
     public void setUserPoint(int userPoint) {
         this.userPoint = userPoint;
     }
+
+    public void setFirstLoginToday(boolean flag) { this.isFirstLoginToday = flag;
+    }
+
 
     @Override
     public boolean equals(Object o) {

@@ -1,4 +1,4 @@
-package com.nhnacademy.shoppingmall.controller.user.product;
+package com.nhnacademy.shoppingmall.controller.product;
 
 import com.nhnacademy.shoppingmall.category.domain.Category;
 import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
