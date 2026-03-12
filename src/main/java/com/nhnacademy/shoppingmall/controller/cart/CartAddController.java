@@ -31,7 +31,12 @@ public class CartAddController implements BaseController {
         }
 
         if (cart.exists(productId)) {
-            cart.updateQuantity(productId, quantity);
+            CartItem item = cart.getItem(productId);
+
+            if(item != null) {
+                int newQuantity = item.getQuantity() + quantity;
+                cart.updateQuantity(productId, newQuantity);
+            }
         } else {
             Product product = productService.getProduct(productId);
             cart.addItem(new CartItem(productId, product.getProductName(), product.getProductPrice(), quantity));

@@ -91,7 +91,7 @@ public class CartRepositoryImpl implements CartRepository {
 
     @Override
     public void deleteAll(String userId) {
-        String sql = "delte ci from CartItem ci " +
+        String sql = "delete ci from CartItem ci " +
                 "join Cart c on ci.cart_id = c.cart_id " +
                 "where c.user_id = ?";
 

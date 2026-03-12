@@ -30,6 +30,9 @@ public class Cart {
             items.get(productId).updateQuantity(quantity);
         }
     }
+
+    public void clear() {items.clear();}
+
     public void removeItem(int productId) {
         items.remove(productId);
     }
@@ -38,15 +41,9 @@ public class Cart {
         return items.get(productId);
     }
 
-    public void clear() {
-        items.clear();
-    }
-
     public boolean isEmpty() {
         return items.isEmpty();
     }
-
-
 
     public int getSize() {
         return items.size();
