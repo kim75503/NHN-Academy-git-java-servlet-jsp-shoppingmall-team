@@ -7,6 +7,7 @@ import com.nhnacademy.shoppingmall.user.service.UserService;
 import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.repository.UserRepository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -54,7 +55,6 @@ public class UserServiceImpl implements UserService {
     @Override
     public User doLogin(String userId, String userPassword) {
         //todo#4-5 로그인 구현, userId, userPassword로 일치하는 회원 조회
-
         Optional<User> userOptional = userRepository.findByUserIdAndUserPassword(userId, userPassword);
 
         if(userOptional.isEmpty()){
@@ -63,10 +63,15 @@ public class UserServiceImpl implements UserService {
 
         User user = userOptional.get();
 
+        LocalDate today = LocalDate.now();
+        LocalDate lastLoginDate = (user.getLatestLoginAt() != null) ? user.getLatestLoginAt().toLocalDate() : LocalDate.MIN;
+
+        if(today.isAfter(lastLoginDate)) {
+            user.setFirstLoginToday(true);
+        }
+
         userRepository.updateLatestLoginAtByUserId(userId, LocalDateTime.now());
-
         return user;
-
     }
 
     @Override
