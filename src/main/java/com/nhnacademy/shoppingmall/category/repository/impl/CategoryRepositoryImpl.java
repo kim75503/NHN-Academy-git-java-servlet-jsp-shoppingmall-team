@@ -103,4 +103,53 @@ public class CategoryRepositoryImpl implements CategoryRepository {
 
         return categories;
     }
+
+    @Override
+    public List<Category> findAllOrderBySortOrderAsc(int offset, int size) {
+        String sql = "select category_id, category_name, sort_order " +
+                "from Categories " +
+                "order by sort_order asc " +
+                "limit ?, ?";
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        List<Category> categories = new ArrayList<>();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, offset);
+            ps.setInt(2, size);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    categories.add(new Category(
+                            rs.getInt("category_id"),
+                            rs.getString("category_name"),
+                            rs.getInt("sort_order")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return categories;
+    }
+
+
+    @Override
+    public long totalCount() {
+        String sql = "select count(*) as cnt from Categories";
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            if (rs.next()) {
+                return rs.getLong("cnt");
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return 0;
+    }
 }

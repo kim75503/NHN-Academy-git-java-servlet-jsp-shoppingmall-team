@@ -24,11 +24,11 @@
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h2 class="h4 mb-0">카테고리 목록</h2>
-                <small class="text-muted">총 ${empty categories ? 0 : categories.size()}개</small>
+                <small class="text-muted">총 ${categoryPage.totalCount}개</small>
             </div>
 
             <c:choose>
-                <c:when test="${not empty categories}">
+                <c:when test="${not empty categoryPage.content}">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle">
                             <thead class="table-light">
@@ -40,7 +40,7 @@
                             </tr>
                             </thead>
                             <tbody>
-                            <c:forEach var="category" items="${categories}">
+                            <c:forEach var="category" items="${categoryPage.content}">
                                 <tr>
                                     <td>${category.categoryId}</td>
                                     <td class="fw-semibold">${category.categoryName}</td>
@@ -65,6 +65,41 @@
                             </tbody>
                         </table>
                     </div>
+
+                    <c:if test="${totalPage > 1}">
+                        <div class="d-flex justify-content-center mt-4">
+                            <nav>
+                                <ul class="pagination mb-0">
+                                    <c:if test="${currentPage > 1}">
+                                        <li class="page-item">
+                                            <a class="page-link"
+                                               href="${pageContext.request.contextPath}/admin/category/list.do?page=${currentPage - 1}">
+                                                이전
+                                            </a>
+                                        </li>
+                                    </c:if>
+
+                                    <c:forEach begin="1" end="${totalPage}" var="i">
+                                        <li class="page-item ${i == currentPage ? 'active' : ''}">
+                                            <a class="page-link"
+                                               href="${pageContext.request.contextPath}/admin/category/list.do?page=${i}">
+                                                    ${i}
+                                            </a>
+                                        </li>
+                                    </c:forEach>
+
+                                    <c:if test="${currentPage < totalPage}">
+                                        <li class="page-item">
+                                            <a class="page-link"
+                                               href="${pageContext.request.contextPath}/admin/category/list.do?page=${currentPage + 1}">
+                                                다음
+                                            </a>
+                                        </li>
+                                    </c:if>
+                                </ul>
+                            </nav>
+                        </div>
+                    </c:if>
                 </c:when>
 
                 <c:otherwise>
