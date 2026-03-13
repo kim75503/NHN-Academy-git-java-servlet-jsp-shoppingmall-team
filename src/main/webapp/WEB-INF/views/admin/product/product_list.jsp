@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
 <div class="container py-4">
 
@@ -46,7 +47,7 @@
                 <tr>
                   <td>${product.productId}</td>
                   <td class="fw-semibold">${product.productName}</td>
-                  <td>₩ ${product.productPrice}</td>
+                  <td><fmt:formatNumber value="${product.productPrice}" pattern="#,###" /> P</td>
                   <td>${product.productStock}</td>
                   <td>
                     <div class="bg-light rounded d-flex align-items-center justify-content-center"

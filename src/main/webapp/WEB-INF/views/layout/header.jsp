@@ -32,8 +32,15 @@
                 </c:choose>
             </ul>
 
-            <form class="col-12 col-lg-auto mb-3 mb-lg-0 me-lg-3">
-                <input type="search" class="form-control form-control-dark" placeholder="Search..." aria-label="Search">
+            <form class="col-12 col-lg-auto mb-3 mb-lg-0 me-lg-3"
+                  method="get"
+                  action="${pageContext.request.contextPath}/product/list.do">
+                <input type="search"
+                       name="keyword"
+                       class="form-control form-control-dark"
+                       placeholder="상품명 검색"
+                       aria-label="Search"
+                       value="${param.keyword}">
             </form>
 
             <div class="text-end d-flex align-items-center justify-content-end">

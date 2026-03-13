@@ -13,4 +13,6 @@ public interface CategoryService {
     List<Category> getCategories();
 
     Page<Category> getCategoryPage(int page, int size);
+
+    Category getTopPriorityCategoryByKeyword(String keyword);
 }

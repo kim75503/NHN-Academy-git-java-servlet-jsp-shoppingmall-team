@@ -12,6 +12,7 @@ public class Product {
     private final String thumbImage;
     private final String detailImage;
 
+
     public Product(int productId, String productName, int productPrice, int productStock,
                    String thumbImage, String detailImage) {
         this.productId = productId;

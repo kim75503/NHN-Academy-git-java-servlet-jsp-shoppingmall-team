@@ -49,8 +49,19 @@ public class ProductViewController implements BaseController {
 
         updateRecentProducts(req, product);
 
+        String[] selectedCategoryIds = req.getParameterValues("categoryId");
+        String page = req.getParameter("page");
+        String keyword = req.getParameter("keyword");
+
+
+
+
+
         req.setAttribute("product", product);
         req.setAttribute("categories", categories);
+        req.setAttribute("selectedCategoryIds", selectedCategoryIds);
+        req.setAttribute("currentPageFromList", page);
+        req.setAttribute("keyword", keyword);
 
         return "shop/product/product_view";
     }

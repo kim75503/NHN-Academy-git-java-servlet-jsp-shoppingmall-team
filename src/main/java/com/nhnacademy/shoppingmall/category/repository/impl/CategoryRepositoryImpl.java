@@ -152,4 +152,33 @@ public class CategoryRepositoryImpl implements CategoryRepository {
 
         return 0;
     }
+
+    @Override
+    public Category findTopPriorityCategoryByKeyword(String keyword) {
+        String sql ="select category_id, category_name, sort_order " +
+                    "from Categories " +
+                    "where category_name like ? " +
+                    "order by sort_order asc "+
+                    "limit 1";
+
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try(PreparedStatement ps = connection.prepareStatement(sql)){
+            ps.setString(1,"%" + keyword + "%");
+
+            try(ResultSet rs = ps.executeQuery()){
+                if(rs.next()){
+                    return new Category(
+                            rs.getInt("category_id"),
+                            rs.getString("category_name"),
+                            rs.getInt("sort_order")
+                    );
+                }
+            }
+        }catch (SQLException e){
+            throw new RuntimeException(e);
+        }
+
+        return null;
+    }
 }

@@ -14,4 +14,8 @@ public interface ProductService {
     long getTotalCount();
     List<Integer> getCategoryIdsByProductId(int productId);
     Page<Product> getProductPage(int page, int size);
+    Page<Product> getProductPage(int page, int size, List<Integer> categoryIds);
+    Page<Product> getProductPage(int page, int size, List<Integer> categoryIds, String keyword);
+
+    List<Product> getTopProductsByCategoryId(int categoryId, int limit);
 }
