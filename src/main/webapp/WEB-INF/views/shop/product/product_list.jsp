@@ -69,6 +69,74 @@
         </div>
     </c:if>
 
+    <c:if test="${not empty keyword}">
+        <div class="alert alert-light border mb-4">
+            <strong>'${keyword}'</strong> 검색 결과입니다.
+        </div>
+    </c:if>
+
+    <c:if test="${recommendedCategory != null && not empty recommendedProducts}">
+        <div class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0">관련 카테고리 추천</h4>
+                <span class="badge bg-dark">${recommendedCategory.categoryName}</span>
+            </div>
+
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+                <c:forEach var="recommendedProduct" items="${recommendedProducts}">
+                    <div class="col">
+                        <div class="card h-100 shadow-sm border-0">
+                            <div class="bg-light d-flex align-items-center justify-content-center"
+                                 style="height: 180px; overflow: hidden;">
+                                <c:choose>
+                                    <c:when test="${not empty recommendedProduct.thumbImage}">
+                                        <img src="${pageContext.request.contextPath}/resources/uploads/${recommendedProduct.thumbImage}"
+                                             alt="${recommendedProduct.productName}"
+                                             class="img-fluid"
+                                             style="height: 100%; width: 100%; object-fit: cover;">
+                                    </c:when>
+                                    <c:otherwise>
+                                        <img src="${pageContext.request.contextPath}/resources/no-image.png"
+                                             alt="no-image"
+                                             class="img-fluid"
+                                             style="max-height: 100%; object-fit: contain; padding: 16px;">
+                                    </c:otherwise>
+                                </c:choose>
+                            </div>
+
+                            <div class="card-body d-flex flex-column">
+                                <h6 class="card-title text-truncate">${recommendedProduct.productName}</h6>
+                                <p class="text-danger fw-bold mb-3">
+                                    <fmt:formatNumber value="${recommendedProduct.productPrice}" pattern="#,###" />P
+                                </p>
+
+                                <c:url var="recommendedViewUrl" value="/product/view.do">
+                                    <c:param name="productId" value="${recommendedProduct.productId}" />
+                                    <c:param name="page" value="${currentPage}" />
+
+                                    <c:if test="${not empty selectedCategoryIds}">
+                                        <c:forEach var="selectedCategoryId" items="${selectedCategoryIds}">
+                                            <c:param name="categoryId" value="${selectedCategoryId}" />
+                                        </c:forEach>
+                                    </c:if>
+
+                                    <c:if test="${not empty keyword}">
+                                        <c:param name="keyword" value="${keyword}" />
+                                    </c:if>
+                                </c:url>
+
+                                <a href="${pageContext.request.contextPath}${recommendedViewUrl}"
+                                   class="btn btn-outline-dark mt-auto">
+                                    상세보기
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </c:forEach>
+            </div>
+        </div>
+    </c:if>
+
     <jsp:include page="/WEB-INF/views/shop/common/recent_products.jsp" />
     <hr class="my-4">
 

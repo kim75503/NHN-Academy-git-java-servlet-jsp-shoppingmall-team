@@ -13,4 +13,6 @@ public interface CategoryRepository {
     List<Category> findAllOrderBySortOrderAsc();
     List<Category> findAllOrderBySortOrderAsc(int offset, int size);
     long totalCount();
+
+    Category findTopPriorityCategoryByKeyword(String keyword);
 }

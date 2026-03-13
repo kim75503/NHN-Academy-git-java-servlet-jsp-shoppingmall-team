@@ -24,7 +24,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 
 @Slf4j
 @ExtendWith(MockitoExtension.class)
-class UserServiceImplTest {
+class   UserServiceImplTest {
 
     UserRepository userRepository = Mockito.mock(UserRepository.class);
     UserService userService = new UserServiceImpl(userRepository);

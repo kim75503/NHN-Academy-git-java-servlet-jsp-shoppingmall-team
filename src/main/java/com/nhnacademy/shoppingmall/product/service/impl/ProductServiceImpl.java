@@ -123,6 +123,11 @@ public class ProductServiceImpl implements ProductService {
         return new Page<>(products, totalCount);
     }
 
+    @Override
+    public List<Product> getTopProductsByCategoryId(int categoryId, int limit) {
+        return productRepository.findTopByCategoryId(categoryId,limit);
+    }
+
     private void validateCategoryIds(List<Integer> categoryIds) {
         if (categoryIds == null || categoryIds.isEmpty()) {
             throw new RuntimeException("상품은 최소 1개의 카테고리에 속해야 합니다.");

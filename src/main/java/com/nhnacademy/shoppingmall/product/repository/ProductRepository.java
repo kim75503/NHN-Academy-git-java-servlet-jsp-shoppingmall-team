@@ -24,4 +24,6 @@ public interface ProductRepository {
     long totalCountByCategoryIdsAndKeyword(List<Integer> categoryIds, String keyword);
 
     int saveAndGetId(Product product);
+
+    List<Product> findTopByCategoryId(int categoryId, int limit);
 }

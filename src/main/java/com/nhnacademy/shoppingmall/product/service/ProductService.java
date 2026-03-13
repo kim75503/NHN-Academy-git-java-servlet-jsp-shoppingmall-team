@@ -17,4 +17,5 @@ public interface ProductService {
     Page<Product> getProductPage(int page, int size, List<Integer> categoryIds);
     Page<Product> getProductPage(int page, int size, List<Integer> categoryIds, String keyword);
 
+    List<Product> getTopProductsByCategoryId(int categoryId, int limit);
 }

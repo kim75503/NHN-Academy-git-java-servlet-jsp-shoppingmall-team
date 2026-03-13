@@ -1,5 +1,6 @@
 package com.nhnacademy.shoppingmall.controller.product;
 
+import com.nhnacademy.shoppingmall.category.domain.Category;
 import com.nhnacademy.shoppingmall.category.repository.impl.CategoryRepositoryImpl;
 import com.nhnacademy.shoppingmall.category.service.CategoryService;
 import com.nhnacademy.shoppingmall.category.service.impl.CategoryServiceImpl;
@@ -14,9 +15,7 @@ import com.nhnacademy.shoppingmall.productcategory.repository.impl.ProductCatego
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 @RequestMapping(method = RequestMapping.Method.GET, value = "/product/list.do")
 public class ProductListController implements BaseController {
@@ -63,6 +62,17 @@ public class ProductListController implements BaseController {
             }
         }
 
+        Category recommendedCategory = null;
+        List<Product> recommendedProducts = Collections.emptyList();
+
+        if(keyword != null && !keyword.isBlank()){
+            recommendedCategory = categoryService.getTopPriorityCategoryByKeyword(keyword);
+
+            if(recommendedCategory != null){
+                recommendedProducts = productService.getTopProductsByCategoryId(recommendedCategory.getCategoryId(), 4);
+            }
+        }
+
         Page<Product> productPage = productService.getProductPage(page, size, categoryIds, keyword);
 
         int totalPage = (int) Math.ceil((double) productPage.getTotalCount() / size);
@@ -77,6 +87,8 @@ public class ProductListController implements BaseController {
         req.setAttribute("categories", categoryService.getCategories());
         req.setAttribute("selectedCategoryIds", selectedCategoryIds);
         req.setAttribute("keyword", keyword);
+        req.setAttribute("recommendedCategory", recommendedCategory);
+        req.setAttribute("recommendedProducts", recommendedProducts);
 
         return "shop/product/product_list";
     }

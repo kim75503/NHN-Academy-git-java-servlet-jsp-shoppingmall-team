@@ -371,4 +371,39 @@ public class ProductRepositoryImpl implements ProductRepository {
 
         return 0;
     }
+
+    @Override
+    public List<Product> findTopByCategoryId(int categoryId, int limit) {
+        String sql = "select distinct p.product_id, p.product_name, p.product_price, p.product_stock, p.thumb_image, p.detail_image " +
+                "from Products p " +
+                "join Product_Category pc on p.product_id = pc.product_id " +
+                "where pc.category_id = ? " +
+                "order by p.product_id desc " +
+                "limit ?";
+
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        List<Product> products = new ArrayList<>();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, categoryId);
+            ps.setInt(2, limit);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    products.add(new Product(
+                            rs.getInt("product_id"),
+                            rs.getString("product_name"),
+                            rs.getInt("product_price"),
+                            rs.getInt("product_stock"),
+                            rs.getString("thumb_image"),
+                            rs.getString("detail_image")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return products;
+    }
 }
