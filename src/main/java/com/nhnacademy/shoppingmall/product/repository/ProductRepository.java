@@ -14,8 +14,8 @@ public interface ProductRepository {
     List<Product> findAll(int offset, int size);
     long totalCount();
 
-    List<Product> findAllByCategoryId(int categoryId, int offset, int size);
-    long totalCountByCategoryId(int categoryId);
+    List<Product> findAllByCategoryIds(List<Integer> categoryIds, int offset, int size);
+    long totalCountByCategoryIds(List<Integer> categoryIds);
 
     int saveAndGetId(Product product);
 }

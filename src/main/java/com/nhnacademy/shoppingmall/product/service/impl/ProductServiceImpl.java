@@ -79,18 +79,18 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public Page<Product> getProductPage(int page, int size, Integer categoryId) {
+    public Page<Product> getProductPage(int page, int size, List<Integer> categoryIds) {
         int offset = (page - 1) * size;
 
         List<Product> products;
         long totalCount;
 
-        if (categoryId == null) {
+        if (categoryIds == null || categoryIds.isEmpty()) {
             products = productRepository.findAll(offset, size);
             totalCount = productRepository.totalCount();
         } else {
-            products = productRepository.findAllByCategoryId(categoryId, offset, size);
-            totalCount = productRepository.totalCountByCategoryId(categoryId);
+            products = productRepository.findAllByCategoryIds(categoryIds, offset, size);
+            totalCount = productRepository.totalCountByCategoryIds(categoryIds);
         }
 
         return new Page<>(products, totalCount);

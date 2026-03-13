@@ -6,6 +6,7 @@ import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -163,11 +164,13 @@ public class ProductRepositoryImpl implements ProductRepository {
     }
 
     @Override
-    public List<Product> findAllByCategoryId(int categoryId, int offset, int size) {
-        String sql = "select p.product_id, p.product_name, p.product_price, p.product_stock, p.thumb_image, p.detail_image " +
+    public List<Product> findAllByCategoryIds(List<Integer> categoryIds, int offset, int size) {
+        String placeholders = String.join(",", Collections.nCopies(categoryIds.size(), "?"));
+
+        String sql = "select distinct p.product_id, p.product_name, p.product_price, p.product_stock, p.thumb_image, p.detail_image " +
                 "from Products p " +
                 "join Product_Category pc on p.product_id = pc.product_id " +
-                "where pc.category_id = ? " +
+                "where pc.category_id in (" + placeholders + ") " +
                 "order by p.product_id desc " +
                 "limit ?, ?";
 
@@ -175,9 +178,14 @@ public class ProductRepositoryImpl implements ProductRepository {
         List<Product> products = new ArrayList<>();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setInt(1, categoryId);
-            ps.setInt(2, offset);
-            ps.setInt(3, size);
+            int index = 1;
+
+            for (Integer categoryId : categoryIds) {
+                ps.setInt(index++, categoryId);
+            }
+
+            ps.setInt(index++, offset);
+            ps.setInt(index, size);
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -199,16 +207,22 @@ public class ProductRepositoryImpl implements ProductRepository {
     }
 
     @Override
-    public long totalCountByCategoryId(int categoryId) {
-        String sql = "select count(*) as cnt " +
+    public long totalCountByCategoryIds(List<Integer> categoryIds) {
+        String placeholders = String.join(",", Collections.nCopies(categoryIds.size(), "?"));
+
+        String sql = "select count(distinct p.product_id) as cnt " +
                 "from Products p " +
                 "join Product_Category pc on p.product_id = pc.product_id " +
-                "where pc.category_id = ?";
+                "where pc.category_id in (" + placeholders + ")";
 
         Connection connection = DbConnectionThreadLocal.getConnection();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setInt(1, categoryId);
+            int index = 1;
+
+            for (Integer categoryId : categoryIds) {
+                ps.setInt(index++, categoryId);
+            }
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {

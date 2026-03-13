@@ -1,0 +1,57 @@
+
+.category-filter-wrap {
+    width: 100%;
+}
+
+.category-filter-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.category-fixed-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-weight: 600;
+}
+
+.category-scroll {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    flex: 1 1 auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+}
+
+.category-scroll::-webkit-scrollbar {
+    height: 8px;
+}
+
+.category-scroll::-webkit-scrollbar-thumb {
+    background: #c9cdd2;
+    border-radius: 999px;
+}
+
+.category-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.category-chip {
+    white-space: nowrap;
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-weight: 500;
+}
+
+.category-scroll .btn-check:checked + .category-chip {
+    background-color: #212529;
+    border-color: #212529;
+    color: #fff;
+}

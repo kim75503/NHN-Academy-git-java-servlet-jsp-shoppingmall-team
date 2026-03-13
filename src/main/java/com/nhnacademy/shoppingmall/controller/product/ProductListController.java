@@ -14,6 +14,9 @@ import com.nhnacademy.shoppingmall.productcategory.repository.impl.ProductCatego
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @RequestMapping(method = RequestMapping.Method.GET, value = "/product/list.do")
 public class ProductListController implements BaseController {
 
@@ -31,15 +34,20 @@ public class ProductListController implements BaseController {
             page = Integer.parseInt(pageParam);
         }
 
-        Integer categoryId = null;
-        String categoryParam = req.getParameter("categoryId");
-        if (categoryParam != null && !categoryParam.isBlank()) {
-            categoryId = Integer.parseInt(categoryParam);
+        List<Integer> categoryIds = new ArrayList<>();
+        String[] categoryParams = req.getParameterValues("categoryId");
+
+        if(categoryParams != null){
+            for(String categoryIdParam : categoryParams){
+                if(categoryIdParam != null && !categoryIdParam.isBlank()){
+                    categoryIds.add(Integer.parseInt(categoryIdParam));
+                }
+            }
         }
 
         int size = 9;
 
-        Page<Product> productPage = productService.getProductPage(page, size, categoryId);
+        Page<Product> productPage = productService.getProductPage(page, size, categoryIds);
 
         int totalPage = (int) Math.ceil((double) productPage.getTotalCount() / size);
         if (totalPage == 0) {
@@ -49,7 +57,7 @@ public class ProductListController implements BaseController {
         req.setAttribute("productPage", productPage);
         req.setAttribute("currentPage", page);
         req.setAttribute("totalPage", totalPage);
-        req.setAttribute("selectedCategoryId", categoryId);
+        req.setAttribute("selectedCategoryId", categoryIds);
         req.setAttribute("categories", categoryService.getCategories());
 
         return "shop/product/product_list";

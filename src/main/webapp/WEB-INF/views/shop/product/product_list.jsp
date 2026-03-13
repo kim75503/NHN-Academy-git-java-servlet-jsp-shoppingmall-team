@@ -1,6 +1,8 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
+<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/product-list.css">
+
 <div class="container py-4">
 
     <div class="p-4 p-md-5 mb-4 rounded-3 bg-light border">
@@ -10,18 +12,35 @@
         </p>
     </div>
 
-    <div class="d-flex flex-wrap gap-2 mt-4 mb-4">
-        <a href="${pageContext.request.contextPath}/product/list.do"
-           class="btn ${empty selectedCategoryId ? 'btn-dark' : 'btn-outline-dark'}">
-            전체
-        </a>
+    <div class="category-filter-wrap mt-4 mb-4">
+        <form method="get"
+              action="${pageContext.request.contextPath}/product/list.do"
+              class="category-filter-form">
 
-        <c:forEach var="category" items="${categories}">
-            <a href="${pageContext.request.contextPath}/product/list.do?categoryId=${category.categoryId}"
-               class="btn ${selectedCategoryId == category.categoryId ? 'btn-dark' : 'btn-outline-dark'}">
-                    ${category.categoryName}
+            <a href="${pageContext.request.contextPath}/product/list.do"
+               class="btn ${empty selectedCategoryIds ? 'btn-dark' : 'btn-outline-dark'} category-fixed-btn">
+                전체
             </a>
-        </c:forEach>
+            <button type="submit" class="btn btn-dark category-fixed-btn">
+                적용
+            </button>
+            <div class="category-scroll">
+                <c:forEach var="category" items="${categories}">
+                    <div class="form-check-inline m-0">
+                        <input class="btn-check"
+                               type="checkbox"
+                               name="categoryId"
+                               value="${category.categoryId}"
+                               id="category-${category.categoryId}"
+                               <c:if test="${selectedCategoryIds != null && selectedCategoryIds.contains(category.categoryId)}">checked</c:if>>
+                        <label class="btn btn-outline-dark category-chip"
+                               for="category-${category.categoryId}">
+                                ${category.categoryName}
+                        </label>
+                    </div>
+                </c:forEach>
+            </div>
+        </form>
     </div>
 
     <jsp:include page="/WEB-INF/views/shop/common/recent_products.jsp" />
@@ -87,9 +106,11 @@
                             <c:if test="${currentPage > 1}">
                                 <c:url var="prevUrl" value="/product/list.do">
                                     <c:param name="page" value="${currentPage - 1}" />
-                                    <c:if test="${not empty selectedCategoryId}">
+                                    <c:if test="${not empty selectedCategoryIds}">
+                                    <c:forEach var="selectedCategoryId" items="${selectedCategoryIds}">
                                         <c:param name="categoryId" value="${selectedCategoryId}" />
-                                    </c:if>
+                                    </c:forEach>
+                                </c:if>
                                 </c:url>
                                 <li class="page-item">
                                     <a class="page-link text-dark"
@@ -102,8 +123,10 @@
                             <c:forEach begin="1" end="${totalPage}" var="i">
                                 <c:url var="pageUrl" value="/product/list.do">
                                     <c:param name="page" value="${i}" />
-                                    <c:if test="${not empty selectedCategoryId}">
-                                        <c:param name="categoryId" value="${selectedCategoryId}" />
+                                    <c:if test="${not empty selectedCategoryIds}">
+                                        <c:forEach var="selectedCategoryId" items="${selectedCategoryIds}">
+                                            <c:param name="categoryId" value="${selectedCategoryId}" />
+                                        </c:forEach>
                                     </c:if>
                                 </c:url>
 
@@ -118,8 +141,10 @@
                             <c:if test="${currentPage < totalPage}">
                                 <c:url var="nextUrl" value="/product/list.do">
                                     <c:param name="page" value="${currentPage + 1}" />
-                                    <c:if test="${not empty selectedCategoryId}">
-                                        <c:param name="categoryId" value="${selectedCategoryId}" />
+                                    <c:if test="${not empty selectedCategoryIds}">
+                                        <c:forEach var="selectedCategoryId" items="${selectedCategoryIds}">
+                                            <c:param name="categoryId" value="${selectedCategoryId}" />
+                                        </c:forEach>
                                     </c:if>
                                 </c:url>
                                 <li class="page-item">
