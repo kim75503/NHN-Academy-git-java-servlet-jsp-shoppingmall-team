@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
 <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/product-list.css">
 
@@ -72,7 +73,7 @@
 
                             <div class="card-body d-flex flex-column">
                                 <h5 class="card-title mb-1 text-truncate">${product.productName}</h5>
-                                <p class="text-danger fw-bold mb-2">${product.productPrice}P</p>
+                                <p class="text-danger fw-bold mb-2"><fmt:formatNumber value="${product.productPrice}" pattern="#,###" />P</p>
                                 <p class="text-muted small mb-3">재고 ${product.productStock}개</p>
 
                                 <div class="mt-auto d-flex gap-2">

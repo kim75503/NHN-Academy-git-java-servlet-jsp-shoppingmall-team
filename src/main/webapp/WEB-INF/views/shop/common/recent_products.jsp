@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
 <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/recent-products.css">
 
@@ -31,7 +32,7 @@
 
               <div class="recent-info">
                 <div class="recent-name">${recentProduct.productName}</div>
-                <div class="recent-price">₩ ${recentProduct.productPrice}</div>
+                <div class="recent-price"> <fmt:formatNumber value="${recentProduct.productPrice}" pattern="#,###" /> P</div>
               </div>
             </div>
           </a>
