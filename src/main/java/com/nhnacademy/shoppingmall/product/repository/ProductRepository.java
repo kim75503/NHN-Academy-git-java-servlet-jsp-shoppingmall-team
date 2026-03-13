@@ -17,5 +17,11 @@ public interface ProductRepository {
     List<Product> findAllByCategoryIds(List<Integer> categoryIds, int offset, int size);
     long totalCountByCategoryIds(List<Integer> categoryIds);
 
+    List<Product> findAllByKeyword(String keyword, int offset, int size);
+    long totalCountByKeyword(String keyword);
+
+    List<Product> findAllByCategoryIdsAndKeyword(List<Integer> categoryIds, String keyword, int offset, int size);
+    long totalCountByCategoryIdsAndKeyword(List<Integer> categoryIds, String keyword);
+
     int saveAndGetId(Product product);
 }

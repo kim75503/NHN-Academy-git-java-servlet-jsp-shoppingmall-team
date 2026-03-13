@@ -235,4 +235,140 @@ public class ProductRepositoryImpl implements ProductRepository {
 
         return 0;
     }
+
+    @Override
+    public List<Product> findAllByKeyword(String keyword, int offset, int size) {
+        String sql = "select product_id, product_name, product_price, product_stock, thumb_image, detail_image " +
+                "from Products " +
+                "where product_name like ? " +
+                "order by product_id desc " +
+                "limit ?, ?";
+
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        List<Product> products = new ArrayList<>();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, "%" + keyword + "%");
+            ps.setInt(2, offset);
+            ps.setInt(3, size);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    products.add(new Product(
+                            rs.getInt("product_id"),
+                            rs.getString("product_name"),
+                            rs.getInt("product_price"),
+                            rs.getInt("product_stock"),
+                            rs.getString("thumb_image"),
+                            rs.getString("detail_image")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return products;
+    }
+
+    @Override
+    public long totalCountByKeyword(String keyword) {
+        String sql = "select count(*) as cnt " +
+                "from Products " +
+                "where product_name like ?";
+
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, "%" + keyword + "%");
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getLong("cnt");
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return 0;
+    }
+
+    @Override
+    public List<Product> findAllByCategoryIdsAndKeyword(List<Integer> categoryIds, String keyword, int offset, int size) {
+        String placeholders = String.join(",", Collections.nCopies(categoryIds.size(), "?"));
+
+        String sql = "select distinct p.product_id, p.product_name, p.product_price, p.product_stock, p.thumb_image, p.detail_image " +
+                "from Products p " +
+                "join Product_Category pc on p.product_id = pc.product_id " +
+                "where pc.category_id in (" + placeholders + ") " +
+                "and p.product_name like ? " +
+                "order by p.product_id desc " +
+                "limit ?, ?";
+
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        List<Product> products = new ArrayList<>();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            int index = 1;
+
+            for (Integer categoryId : categoryIds) {
+                ps.setInt(index++, categoryId);
+            }
+
+            ps.setString(index++, "%" + keyword + "%");
+            ps.setInt(index++, offset);
+            ps.setInt(index, size);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    products.add(new Product(
+                            rs.getInt("product_id"),
+                            rs.getString("product_name"),
+                            rs.getInt("product_price"),
+                            rs.getInt("product_stock"),
+                            rs.getString("thumb_image"),
+                            rs.getString("detail_image")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return products;
+    }
+
+    @Override
+    public long totalCountByCategoryIdsAndKeyword(List<Integer> categoryIds, String keyword) {
+        String placeholders = String.join(",", Collections.nCopies(categoryIds.size(), "?"));
+
+        String sql = "select count(distinct p.product_id) as cnt " +
+                "from Products p " +
+                "join Product_Category pc on p.product_id = pc.product_id " +
+                "where pc.category_id in (" + placeholders + ") " +
+                "and p.product_name like ?";
+
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            int index = 1;
+
+            for (Integer categoryId : categoryIds) {
+                ps.setInt(index++, categoryId);
+            }
+
+            ps.setString(index, "%" + keyword + "%");
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getLong("cnt");
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return 0;
+    }
 }

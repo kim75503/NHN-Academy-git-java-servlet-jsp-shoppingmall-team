@@ -15,6 +15,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @RequestMapping(method = RequestMapping.Method.GET, value = "/product/list.do")
@@ -47,7 +48,22 @@ public class ProductListController implements BaseController {
 
         int size = 9;
 
-        Page<Product> productPage = productService.getProductPage(page, size, categoryIds);
+        String[] categoryIdParams = req.getParameterValues("categoryId");
+        List<String> selectedCategoryIds = new ArrayList<>();
+
+        if (categoryIdParams != null) {
+            selectedCategoryIds = Arrays.asList(categoryIdParams);
+        }
+
+        String keyword = req.getParameter("keyword");
+        if(keyword != null){
+            keyword = keyword.trim();
+            if(keyword.isEmpty()){
+                keyword = null;
+            }
+        }
+
+        Page<Product> productPage = productService.getProductPage(page, size, categoryIds, keyword);
 
         int totalPage = (int) Math.ceil((double) productPage.getTotalCount() / size);
         if (totalPage == 0) {
@@ -59,6 +75,8 @@ public class ProductListController implements BaseController {
         req.setAttribute("totalPage", totalPage);
         req.setAttribute("selectedCategoryId", categoryIds);
         req.setAttribute("categories", categoryService.getCategories());
+        req.setAttribute("selectedCategoryIds", selectedCategoryIds);
+        req.setAttribute("keyword", keyword);
 
         return "shop/product/product_list";
     }

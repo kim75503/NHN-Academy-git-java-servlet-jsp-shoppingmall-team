@@ -17,7 +17,9 @@
         <form method="get"
               action="${pageContext.request.contextPath}/product/list.do"
               class="category-filter-form">
-
+            <c:if test="${not empty keyword}">
+                <input type="hidden" name="keyword" value="${keyword}">
+            </c:if>
             <a href="${pageContext.request.contextPath}/product/list.do"
                class="btn ${empty selectedCategoryIds ? 'btn-dark' : 'btn-outline-dark'} category-fixed-btn">
                 전체
@@ -43,6 +45,29 @@
             </div>
         </form>
     </div>
+
+    <c:if test="${not empty keyword or not empty selectedCategoryIds}">
+        <div class="alert alert-light border d-flex flex-wrap align-items-center gap-2 mb-4">
+            <span class="fw-bold text-dark">검색어:</span>
+
+            <c:if test="${not empty keyword}">
+            <span class="badge bg-dark">
+                 ${keyword}
+            </span>
+            </c:if>
+
+            <c:if test="${not empty selectedCategoryIds}">
+            <span class="badge bg-secondary">
+                카테고리 ${selectedCategoryIds.size()}개 선택
+            </span>
+            </c:if>
+
+            <a href="${pageContext.request.contextPath}/product/list.do"
+               class="btn btn-sm btn-outline-secondary ms-auto">
+                조건 초기화
+            </a>
+        </div>
+    </c:if>
 
     <jsp:include page="/WEB-INF/views/shop/common/recent_products.jsp" />
     <hr class="my-4">
@@ -73,7 +98,9 @@
 
                             <div class="card-body d-flex flex-column">
                                 <h5 class="card-title mb-1 text-truncate">${product.productName}</h5>
-                                <p class="text-danger fw-bold mb-2"><fmt:formatNumber value="${product.productPrice}" pattern="#,###" />P</p>
+                                <p class="text-danger fw-bold mb-2">
+                                    <fmt:formatNumber value="${product.productPrice}" pattern="#,###" />P
+                                </p>
                                 <p class="text-muted small mb-3">재고 ${product.productStock}개</p>
 
                                 <div class="mt-auto d-flex gap-2">
@@ -88,7 +115,20 @@
                                         </button>
                                     </form>
 
-                                    <a href="${pageContext.request.contextPath}/product/view.do?productId=${product.productId}"
+                                    <c:url var="viewUrl" value="/product/view.do">
+                                        <c:param name="productId" value="${product.productId}" />
+                                        <c:if test="${not empty selectedCategoryIds}">
+                                            <c:forEach var="selectedCategoryId" items="${selectedCategoryIds}">
+                                                <c:param name="categoryId" value="${selectedCategoryId}" />
+                                            </c:forEach>
+                                        </c:if>
+                                        <c:if test="${not empty keyword}">
+                                            <c:param name="keyword" value="${keyword}" />
+                                        </c:if>
+                                        <c:param name="page" value="${currentPage}" />
+                                    </c:url>
+
+                                    <a href="${pageContext.request.contextPath}${viewUrl}"
                                        class="btn btn-dark flex-fill">
                                         상세보기
                                     </a>
@@ -108,10 +148,13 @@
                                 <c:url var="prevUrl" value="/product/list.do">
                                     <c:param name="page" value="${currentPage - 1}" />
                                     <c:if test="${not empty selectedCategoryIds}">
-                                    <c:forEach var="selectedCategoryId" items="${selectedCategoryIds}">
-                                        <c:param name="categoryId" value="${selectedCategoryId}" />
-                                    </c:forEach>
-                                </c:if>
+                                        <c:forEach var="selectedCategoryId" items="${selectedCategoryIds}">
+                                            <c:param name="categoryId" value="${selectedCategoryId}" />
+                                        </c:forEach>
+                                    </c:if>
+                                    <c:if test="${not empty keyword}">
+                                        <c:param name="keyword" value="${keyword}" />
+                                    </c:if>
                                 </c:url>
                                 <li class="page-item">
                                     <a class="page-link text-dark"
@@ -129,10 +172,13 @@
                                             <c:param name="categoryId" value="${selectedCategoryId}" />
                                         </c:forEach>
                                     </c:if>
+                                    <c:if test="${not empty keyword}">
+                                        <c:param name="keyword" value="${keyword}" />
+                                    </c:if>
                                 </c:url>
 
                                 <li class="page-item ${i == currentPage ? 'active' : ''}">
-                                    <a class="page-link ${i == currentPage ? 'bg-dark border-dark' : 'text-dark'}"
+                                    <a class="page-link ${i == currentPage ? 'bg-dark border-dark text-white' : 'text-dark'}"
                                        href="${pageContext.request.contextPath}${pageUrl}">
                                             ${i}
                                     </a>
@@ -146,6 +192,9 @@
                                         <c:forEach var="selectedCategoryId" items="${selectedCategoryIds}">
                                             <c:param name="categoryId" value="${selectedCategoryId}" />
                                         </c:forEach>
+                                    </c:if>
+                                    <c:if test="${not empty keyword}">
+                                        <c:param name="keyword" value="${keyword}" />
                                     </c:if>
                                 </c:url>
                                 <li class="page-item">

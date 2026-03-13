@@ -96,6 +96,33 @@ public class ProductServiceImpl implements ProductService {
         return new Page<>(products, totalCount);
     }
 
+    @Override
+    public Page<Product> getProductPage(int page, int size, List<Integer> categoryIds, String keyword){
+        int offset = (page - 1) * size;
+
+        boolean hasCategory = categoryIds != null && !categoryIds.isEmpty();
+        boolean hasKeyword = keyword != null && !keyword.trim().isEmpty();
+
+        List<Product> products;
+        long totalCount;
+
+        if (!hasCategory && !hasKeyword) {
+            products = productRepository.findAll(offset, size);
+            totalCount = productRepository.totalCount();
+        } else if (hasCategory && !hasKeyword) {
+            products = productRepository.findAllByCategoryIds(categoryIds, offset, size);
+            totalCount = productRepository.totalCountByCategoryIds(categoryIds);
+        } else if (!hasCategory) {
+            products = productRepository.findAllByKeyword(keyword, offset, size);
+            totalCount = productRepository.totalCountByKeyword(keyword);
+        } else {
+            products = productRepository.findAllByCategoryIdsAndKeyword(categoryIds, keyword, offset, size);
+            totalCount = productRepository.totalCountByCategoryIdsAndKeyword(categoryIds, keyword);
+        }
+
+        return new Page<>(products, totalCount);
+    }
+
     private void validateCategoryIds(List<Integer> categoryIds) {
         if (categoryIds == null || categoryIds.isEmpty()) {
             throw new RuntimeException("상품은 최소 1개의 카테고리에 속해야 합니다.");
@@ -104,4 +131,6 @@ public class ProductServiceImpl implements ProductService {
             throw new RuntimeException("상품은 최대 3개의 카테고리에만 속할 수 있습니다.");
         }
     }
+
+
 }

@@ -87,7 +87,23 @@
             <button type="button" class="btn btn-dark flex-fill" disabled>
               장바구니
             </button>
-            <a href="${pageContext.request.contextPath}/product/list.do"
+            <c:url var="backToListUrl" value="/product/list.do">
+              <c:if test="${not empty currentPageFromList}">
+                <c:param name="page" value="${currentPageFromList}" />
+              </c:if>
+
+              <c:if test="${not empty selectedCategoryIds}">
+                <c:forEach var="selectedCategoryId" items="${selectedCategoryIds}">
+                  <c:param name="categoryId" value="${selectedCategoryId}" />
+                </c:forEach>
+              </c:if>
+
+              <c:if test="${not empty keyword}">
+                <c:param name="keyword" value="${keyword}" />
+              </c:if>
+            </c:url>
+
+            <a href="${pageContext.request.contextPath}${backToListUrl}"
                class="btn btn-outline-secondary flex-fill">
               목록으로
             </a>
