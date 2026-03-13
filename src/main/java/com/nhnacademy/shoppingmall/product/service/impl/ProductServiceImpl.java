@@ -78,6 +78,24 @@ public class ProductServiceImpl implements ProductService {
         return new Page<>(products, totalCount);
     }
 
+    @Override
+    public Page<Product> getProductPage(int page, int size, Integer categoryId) {
+        int offset = (page - 1) * size;
+
+        List<Product> products;
+        long totalCount;
+
+        if (categoryId == null) {
+            products = productRepository.findAll(offset, size);
+            totalCount = productRepository.totalCount();
+        } else {
+            products = productRepository.findAllByCategoryId(categoryId, offset, size);
+            totalCount = productRepository.totalCountByCategoryId(categoryId);
+        }
+
+        return new Page<>(products, totalCount);
+    }
+
     private void validateCategoryIds(List<Integer> categoryIds) {
         if (categoryIds == null || categoryIds.isEmpty()) {
             throw new RuntimeException("상품은 최소 1개의 카테고리에 속해야 합니다.");

@@ -161,4 +161,64 @@ public class ProductRepositoryImpl implements ProductRepository {
 
         throw new RuntimeException("product id 생성 실패");
     }
+
+    @Override
+    public List<Product> findAllByCategoryId(int categoryId, int offset, int size) {
+        String sql = "select p.product_id, p.product_name, p.product_price, p.product_stock, p.thumb_image, p.detail_image " +
+                "from Products p " +
+                "join Product_Category pc on p.product_id = pc.product_id " +
+                "where pc.category_id = ? " +
+                "order by p.product_id desc " +
+                "limit ?, ?";
+
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        List<Product> products = new ArrayList<>();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, categoryId);
+            ps.setInt(2, offset);
+            ps.setInt(3, size);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    products.add(new Product(
+                            rs.getInt("product_id"),
+                            rs.getString("product_name"),
+                            rs.getInt("product_price"),
+                            rs.getInt("product_stock"),
+                            rs.getString("thumb_image"),
+                            rs.getString("detail_image")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return products;
+    }
+
+    @Override
+    public long totalCountByCategoryId(int categoryId) {
+        String sql = "select count(*) as cnt " +
+                "from Products p " +
+                "join Product_Category pc on p.product_id = pc.product_id " +
+                "where pc.category_id = ?";
+
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, categoryId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getLong("cnt");
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return 0;
+    }
 }

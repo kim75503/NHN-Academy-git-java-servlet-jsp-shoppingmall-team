@@ -20,19 +20,19 @@
               <img src="${pageContext.request.contextPath}/resources/uploads/${product.detailImage}"
                    alt="${product.productName}"
                    class="img-fluid"
-                   style="max-height: 100%; object-fit: contain;">
+                   style="height: 90%; width: 90%; object-fit: cover;">
             </c:when>
             <c:when test="${not empty product.thumbImage}">
               <img src="${pageContext.request.contextPath}/resources/uploads/${product.thumbImage}"
                    alt="${product.productName}"
                    class="img-fluid"
-                   style="max-height: 100%; object-fit: contain;">
+                   style="height: 90%; width: 90%; object-fit: cover;">
             </c:when>
             <c:otherwise>
               <img src="${pageContext.request.contextPath}/resources/no-image.png"
                    alt="no-image"
                    class="img-fluid"
-                   style="max-height: 100%; object-fit: contain; padding: 24px;">
+                   style="height: 90%; width: 90%; object-fit: cover;">
             </c:otherwise>
           </c:choose>
         </div>

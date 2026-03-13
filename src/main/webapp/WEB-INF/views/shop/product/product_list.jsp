@@ -10,11 +10,24 @@
         </p>
     </div>
 
+    <div class="d-flex flex-wrap gap-2 mt-4 mb-4">
+        <a href="${pageContext.request.contextPath}/product/list.do"
+           class="btn ${empty selectedCategoryId ? 'btn-dark' : 'btn-outline-dark'}">
+            전체
+        </a>
+
+        <c:forEach var="category" items="${categories}">
+            <a href="${pageContext.request.contextPath}/product/list.do?categoryId=${category.categoryId}"
+               class="btn ${selectedCategoryId == category.categoryId ? 'btn-dark' : 'btn-outline-dark'}">
+                    ${category.categoryName}
+            </a>
+        </c:forEach>
+    </div>
+
     <jsp:include page="/WEB-INF/views/shop/common/recent_products.jsp" />
     <hr class="my-4">
 
     <c:choose>
-        <%-- 상품 목록이 존재할 때 --%>
         <c:when test="${not empty productPage.content}">
             <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
                 <c:forEach var="product" items="${productPage.content}">
@@ -29,7 +42,6 @@
                                              class="img-fluid"
                                              style="height: 100%; width: 100%; object-fit: cover;">
                                     </c:when>
-
                                     <c:otherwise>
                                         <img src="${pageContext.request.contextPath}/resources/no-image.png"
                                              alt="no-image"
@@ -39,7 +51,6 @@
                                 </c:choose>
                             </div>
 
-                                <%-- 상품 정보 영역 --%>
                             <div class="card-body d-flex flex-column">
                                 <h5 class="card-title mb-1 text-truncate">${product.productName}</h5>
                                 <p class="text-danger fw-bold mb-2">${product.productPrice}P</p>
@@ -68,41 +79,63 @@
                 </c:forEach>
             </div>
 
-            <div class="d-flex justify-content-center mt-5">
-                <nav>
-                    <ul class="pagination mb-0">
-                        <c:if test="${currentPage > 1}">
-                            <li class="page-item">
-                                <a class="page-link text-dark"
-                                   href="${pageContext.request.contextPath}/product/list.do?page=${currentPage - 1}">
-                                    이전
-                                </a>
-                            </li>
-                        </c:if>
+            <c:if test="${totalPage > 1}">
+                <div class="d-flex justify-content-center mt-5">
+                    <nav>
+                        <ul class="pagination mb-0">
 
-                        <c:forEach begin="1" end="${totalPage}" var="i">
-                            <li class="page-item ${i == currentPage ? 'active' : ''}">
-                                <a class="page-link ${i == currentPage ? 'bg-dark border-dark' : 'text-dark'}"
-                                   href="${pageContext.request.contextPath}/product/list.do?page=${i}">
-                                        ${i}
-                                </a>
-                            </li>
-                        </c:forEach>
+                            <c:if test="${currentPage > 1}">
+                                <c:url var="prevUrl" value="/product/list.do">
+                                    <c:param name="page" value="${currentPage - 1}" />
+                                    <c:if test="${not empty selectedCategoryId}">
+                                        <c:param name="categoryId" value="${selectedCategoryId}" />
+                                    </c:if>
+                                </c:url>
+                                <li class="page-item">
+                                    <a class="page-link text-dark"
+                                       href="${pageContext.request.contextPath}${prevUrl}">
+                                        이전
+                                    </a>
+                                </li>
+                            </c:if>
 
-                        <c:if test="${currentPage < totalPage}">
-                            <li class="page-item">
-                                <a class="page-link text-dark"
-                                   href="${pageContext.request.contextPath}/product/list.do?page=${currentPage + 1}">
-                                    다음
-                                </a>
-                            </li>
-                        </c:if>
-                    </ul>
-                </nav>
-            </div>
+                            <c:forEach begin="1" end="${totalPage}" var="i">
+                                <c:url var="pageUrl" value="/product/list.do">
+                                    <c:param name="page" value="${i}" />
+                                    <c:if test="${not empty selectedCategoryId}">
+                                        <c:param name="categoryId" value="${selectedCategoryId}" />
+                                    </c:if>
+                                </c:url>
+
+                                <li class="page-item ${i == currentPage ? 'active' : ''}">
+                                    <a class="page-link ${i == currentPage ? 'bg-dark border-dark' : 'text-dark'}"
+                                       href="${pageContext.request.contextPath}${pageUrl}">
+                                            ${i}
+                                    </a>
+                                </li>
+                            </c:forEach>
+
+                            <c:if test="${currentPage < totalPage}">
+                                <c:url var="nextUrl" value="/product/list.do">
+                                    <c:param name="page" value="${currentPage + 1}" />
+                                    <c:if test="${not empty selectedCategoryId}">
+                                        <c:param name="categoryId" value="${selectedCategoryId}" />
+                                    </c:if>
+                                </c:url>
+                                <li class="page-item">
+                                    <a class="page-link text-dark"
+                                       href="${pageContext.request.contextPath}${nextUrl}">
+                                        다음
+                                    </a>
+                                </li>
+                            </c:if>
+
+                        </ul>
+                    </nav>
+                </div>
+            </c:if>
         </c:when>
 
-        <%-- 상품이 없을 때 --%>
         <c:otherwise>
             <div class="text-center py-5 bg-light rounded border">
                 <h3 class="h5 mb-2">등록된 상품이 없습니다.</h3>
@@ -112,7 +145,7 @@
     </c:choose>
 
 </div>
-<jsp:include page="/WEB-INF/views/shop/common/recent_products.jsp" />
+
 <script>
     function addCart(form) {
         const formData = new FormData(form);
