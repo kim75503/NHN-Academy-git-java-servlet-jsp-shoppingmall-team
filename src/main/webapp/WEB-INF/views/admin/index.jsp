@@ -65,22 +65,22 @@
             <c:forEach var="order" items="${recentOrders}">
                 <tr>
                     <td class="fw-bold">${order.orderId}</td>
-                    <td>${order.userName}</td>
-                    <td><fmt:formatNumber value="${order.totalPrice}" pattern="#,###" />원</td>
+                    <td>${order.userId}</td>
+                    <td><fmt:formatNumber value="${order.totalAmount}" pattern="#,###" />원</td>
                     <td>
-                        <fmt:parseDate value="${order.orderAt}" pattern="yyyy-MM-dd'T'HH:mm:ss" var="pDate" type="both" />
+                        <fmt:parseDate value="${order.orderedAt}" pattern="yyyy-MM-dd'T'HH:mm:ss" var="pDate" type="both" />
                         <fmt:formatDate value="${pDate}" pattern="MM-dd HH:mm" />
                     </td>
                     <td>
                         <c:choose>
-                            <c:when test="${order.status == 'COMPLETED'}">
+                            <c:when test="${order.orderStatus == 'COMPLETED_PAYMENT'}">
                                 <span class="badge bg-success">결제완료</span>
                             </c:when>
-                            <c:when test="${order.status == 'SHIPPING'}">
+                            <c:when test="${order.orderStatus == 'SHIPPING'}">
                                 <span class="badge bg-primary">배송중</span>
                             </c:when>
                             <c:otherwise>
-                                <span class="badge bg-secondary">${order.status}</span>
+                                <span class="badge bg-secondary">${order.orderStatus}</span>
                             </c:otherwise>
                         </c:choose>
                     </td>

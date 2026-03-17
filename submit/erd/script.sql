@@ -48,8 +48,11 @@ CREATE TABLE Product_Category (
 -- 주문 테이블
 CREATE TABLE Orders (
                         order_id     INT AUTO_INCREMENT PRIMARY KEY,
+                        order_number VARCHAR(50) NOT NUll UNIQUE ,
+                        order_status VARCHAR(50),
                         user_id      VARCHAR(50),
                         total_amount INT NOT NULL,
+                        saved_point INT NOT NULL,
                         ordered_at   DATETIME DEFAULT NOW(),
                         FOREIGN KEY (user_id) REFERENCES Users(user_id)
 
@@ -103,3 +106,7 @@ CREATE TABLE CartItem (
 );
 
 select * from Cart;
+select * from CartItem;
+select * from Products;
+select * from Orders;
+SET FOREIGN_KEY_CHECKS = 1;

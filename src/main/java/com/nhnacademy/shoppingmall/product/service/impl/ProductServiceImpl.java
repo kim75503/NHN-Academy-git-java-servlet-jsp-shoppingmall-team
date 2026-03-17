@@ -78,6 +78,19 @@ public class ProductServiceImpl implements ProductService {
         return new Page<>(products, totalCount);
     }
 
+    @Override
+    public void updateProductStock(int productId, int stock) {
+        if (stock < 0) {
+            throw new IllegalArgumentException("재고는 0개 미만이 될 수 없습니다.");
+        }
+        productRepository.updateProductStock(productId, stock);
+    }
+
+    @Override
+    public List<Product> getProductsByIds(List<Integer> productIds) {
+        return productRepository.getProductsByIds(productIds);
+    }
+
     private void validateCategoryIds(List<Integer> categoryIds) {
         if (categoryIds == null || categoryIds.isEmpty()) {
             throw new RuntimeException("상품은 최소 1개의 카테고리에 속해야 합니다.");

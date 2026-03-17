@@ -1,9 +1,13 @@
 package com.nhnacademy.shoppingmall.controller.auth;
 
+import com.nhnacademy.shoppingmall.common.event.UserEventPublisher;
+import com.nhnacademy.shoppingmall.common.event.SignUpSuccessEvent;
 import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
 import com.nhnacademy.shoppingmall.common.mvc.controller.BaseController;
+import com.nhnacademy.shoppingmall.point.listener.UserPointRewardListener;
+import com.nhnacademy.shoppingmall.point.repository.impl.PointHistoryRepositoryImpl;
+import com.nhnacademy.shoppingmall.point.service.impl.PointServiceImpl;
 import com.nhnacademy.shoppingmall.thread.channel.RequestChannel;
-import com.nhnacademy.shoppingmall.thread.request.impl.PointChannelRequest;
 import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.repository.impl.UserRepositoryImpl;
 import com.nhnacademy.shoppingmall.user.service.UserService;
@@ -17,7 +21,16 @@ import lombok.extern.slf4j.Slf4j;
 @RequestMapping(method = RequestMapping.Method.POST, value = "/signupAction.do")
 public class SignUpPostController implements BaseController {
 
-    private final UserService userService = new UserServiceImpl(new UserRepositoryImpl());
+    private final UserService userService;
+
+    public SignUpPostController() {
+        UserEventPublisher userEventPublisher = new UserEventPublisher();
+
+        userEventPublisher.addListener(new UserPointRewardListener(
+                new PointServiceImpl(new PointHistoryRepositoryImpl(), new UserRepositoryImpl())));
+
+        this.userService = new UserServiceImpl(new UserRepositoryImpl(), userEventPublisher);
+    }
 
     @Override
     public String execute(HttpServletRequest req, HttpServletResponse resp) {
@@ -31,32 +44,17 @@ public class SignUpPostController implements BaseController {
         }
 
         try {
-            User newUser = new User(
-                userId, 
-                userName, 
-                userPassword, 
-                userBirth, 
-                User.Auth.ROLE_USER,
-                0,
-                LocalDateTime.now(), 
-                null
-            );
-
-            userService.saveUser(newUser);
-            log.info("New user registered: {}", userId);
+            User newUser = new User(userId, userName, userPassword, userBirth,
+                    User.Auth.ROLE_USER, 0, LocalDateTime.now(), null);
 
             RequestChannel requestChannel = (RequestChannel) req.getServletContext().getAttribute("requestChannel");
+            userService.saveUser(newUser, requestChannel);
 
-            if(requestChannel != null) {
-                PointChannelRequest pointChannelRequest = new PointChannelRequest(userId, 1000000, "회원가입 웰컴 포인트");
-                requestChannel.addRequest(pointChannelRequest);
-                log.debug("Welcome Point request added to channel : {}", userId);
-            }
-
+            log.info("회원가입 성공 및 이벤트 발행 완료: {}", userId);
             return "redirect:/login.do";
 
         } catch (Exception e) {
-            log.error("Signup failed: {}", e.getMessage());
+            log.error("회원가입 실패: {}", e.getMessage());
             return "redirect:/signup.do";
         }
     }

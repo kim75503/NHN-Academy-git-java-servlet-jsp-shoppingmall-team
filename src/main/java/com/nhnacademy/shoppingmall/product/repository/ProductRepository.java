@@ -13,4 +13,6 @@ public interface ProductRepository {
     List<Product> findAll(int offset, int size);
     long totalCount();
     int saveAndGetId(Product product);
+    void updateProductStock(int productId, int stock);
+    List<Product> getProductsByIds(List<Integer> productIds);
 }

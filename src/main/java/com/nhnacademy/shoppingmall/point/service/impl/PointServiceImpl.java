@@ -1,9 +1,12 @@
 package com.nhnacademy.shoppingmall.point.service.impl;
 
 import com.nhnacademy.shoppingmall.common.page.Page;
+import com.nhnacademy.shoppingmall.order.exception.InsufficientPointException;
 import com.nhnacademy.shoppingmall.point.domain.PointHistory;
 import com.nhnacademy.shoppingmall.point.repository.PointHistoryRepository;
 import com.nhnacademy.shoppingmall.point.service.PointService;
+import com.nhnacademy.shoppingmall.user.domain.User;
+import com.nhnacademy.shoppingmall.user.exception.UserNotFoundException;
 import com.nhnacademy.shoppingmall.user.repository.UserRepository;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,6 +18,13 @@ public class PointServiceImpl implements PointService {
     private final UserRepository userRepository;
     @Override
     public void addPoint(String userId, int amount, String description) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
+
+        if(amount < 0 && (user.getUserPoint() + amount) < 0) {
+            throw new InsufficientPointException(user.getUserPoint(), amount);
+        }
+
         PointHistory history = PointHistory.builder()
                 .userId(userId)
                 .amount(amount)

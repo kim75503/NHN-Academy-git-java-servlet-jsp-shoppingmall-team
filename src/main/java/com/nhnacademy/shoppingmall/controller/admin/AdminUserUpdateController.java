@@ -11,7 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @RequestMapping(method = RequestMapping.Method.POST, value = "/admin/user/update.do")
 public class AdminUserUpdateController implements BaseController {
-    private final UserService userService = new UserServiceImpl(new UserRepositoryImpl());
+    private final UserService userService = new UserServiceImpl(new UserRepositoryImpl(), null);
 
     @Override
     public String execute(HttpServletRequest req, HttpServletResponse resp) {
