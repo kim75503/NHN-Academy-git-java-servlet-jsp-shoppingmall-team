@@ -61,14 +61,19 @@ public class FrontServlet extends HttpServlet {
                 rd.include(req, resp);
             }
         }catch (Exception e){
-            log.error("error:{}",e);
+            log.error("error:{}", e);
             DbConnectionThreadLocal.setSqlError(true);
             //todo#7-5 예외가 발생하면 해당 예외에 대해서 적절한 처리를 합니다.
-            req.setAttribute("예외입니다.", e);
+            req.setAttribute("errorMessage", e.getMessage());
             try{
+                String errorViewPath = viewResolver.getPath("error");
+                req.setAttribute(ViewResolver.LAYOUT_CONTENT_HOLDER, errorViewPath);
+
+                RequestDispatcher rd = req.getRequestDispatcher(ViewResolver.DEFAULT_SHOP_LAYOUT);
+                rd.forward(req, resp);
                 resp.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, e.getMessage());
-            }catch (IOException ex){
-                throw new RuntimeException(ex);
+            }catch (IOException | ServletException ex){
+                log.error("Error page forwarding failed", ex);
             }
         }finally {
             //todo#7-4 connection을 반납합니다.

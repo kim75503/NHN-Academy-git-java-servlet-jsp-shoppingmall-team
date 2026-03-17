@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 @WebListener
 @Slf4j
 public class ApplicationListener implements ServletContextListener {
-    private final UserService userService = new UserServiceImpl(new UserRepositoryImpl());
+    private final UserService userService = new UserServiceImpl(new UserRepositoryImpl(), null);
     private WorkerThread workerThread;
     @Override
     public void contextInitialized(ServletContextEvent sce) {
@@ -38,7 +38,7 @@ public class ApplicationListener implements ServletContextListener {
                         "admin", "admin", "12345", "20020401",
                         User.Auth.ROLE_ADMIN, 1000000, LocalDateTime.now(), null
 
-                ));
+                ), requestChannel);
             }
 
             if(userService.getUser("user") == null){
@@ -46,7 +46,7 @@ public class ApplicationListener implements ServletContextListener {
                         "user", "user", "12345", "20020405",
                         User.Auth.ROLE_USER, 1000000, LocalDateTime.now(), null
 
-                ));
+                ), requestChannel);
             }
         }catch (Exception e){
             DbConnectionThreadLocal.setSqlError(true);

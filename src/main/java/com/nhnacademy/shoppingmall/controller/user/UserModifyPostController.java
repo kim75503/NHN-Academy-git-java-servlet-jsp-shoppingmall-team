@@ -12,7 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @RequestMapping(method = Method.POST, value = "/mypage/user-modifyAction.do")
 public class UserModifyPostController implements BaseController {
-    private final UserService userService = new UserServiceImpl(new UserRepositoryImpl());
+    private final UserService userService = new UserServiceImpl(new UserRepositoryImpl(), null);
 
     @Override
     public String execute(HttpServletRequest req, HttpServletResponse resp) {

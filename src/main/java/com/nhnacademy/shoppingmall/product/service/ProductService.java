@@ -14,6 +14,8 @@ public interface ProductService {
     long getTotalCount();
     List<Integer> getCategoryIdsByProductId(int productId);
     Page<Product> getProductPage(int page, int size);
+    void updateProductStock(int productId, int stock);
+    List<Product> getProductsByIds(List<Integer> productIds);
     Page<Product> getProductPage(int page, int size, List<Integer> categoryIds);
     Page<Product> getProductPage(int page, int size, List<Integer> categoryIds, String keyword);
 

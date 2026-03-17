@@ -79,6 +79,19 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    public void updateProductStock(int productId, int stock) {
+        if (stock < 0) {
+            throw new IllegalArgumentException("재고는 0개 미만이 될 수 없습니다.");
+        }
+        productRepository.updateProductStock(productId, stock);
+    }
+
+    @Override
+    public List<Product> getProductsByIds(List<Integer> productIds) {
+        return productRepository.getProductsByIds(productIds);
+    }
+
+    @Override
     public Page<Product> getProductPage(int page, int size, List<Integer> categoryIds) {
         int offset = (page - 1) * size;
 
@@ -136,6 +149,4 @@ public class ProductServiceImpl implements ProductService {
             throw new RuntimeException("상품은 최대 3개의 카테고리에만 속할 수 있습니다.");
         }
     }
-
-
 }

@@ -16,30 +16,24 @@ public class PointChannelRequest extends ChannelRequest {
     private final String userId;
     private final int amount;
     private final String description;
-    private final PointService pointService = new PointServiceImpl(new PointHistoryRepositoryImpl(), new UserRepositoryImpl());
+    private final PointService pointService;
 
-    public PointChannelRequest(String userId, int amount, String description) {
+    public PointChannelRequest(String userId, int amount, String description, PointService pointService) {
         super();
         this.userId = userId;
         this.amount = amount;
         this.description = description;
+        this.pointService = pointService;
     }
     @Override
     public void execute() throws SQLException {
-        DbConnectionThreadLocal.initialize();
         //todo#14-5 포인트 적립구현, connection은 point적립이 완료되면 반납합니다.
-        log.debug("pointChannel execute");
         try {
-            log.debug("비동기 포인트 처리 시작 - 유저: {}, 금액: {}", userId, amount);
-
             pointService.addPoint(userId, amount, description);
-
+            log.debug("비동기 포인트 적립 완료: 사용자={}, 금액={}, 사유={}", userId, amount, description);
         } catch (Exception e) {
-            log.error("포인트 적립 중 에러 발생: {}", e.getMessage());
-            DbConnectionThreadLocal.setSqlError(true);
-        } finally {
-            DbConnectionThreadLocal.reset();
-            log.debug("비동기 포인트 처리 완료 및 커넥션 반납");
+            log.error("비동기 포인트 적립 중 오류 발생: {}", userId, e);
+            throw e;
         }
     }
 }

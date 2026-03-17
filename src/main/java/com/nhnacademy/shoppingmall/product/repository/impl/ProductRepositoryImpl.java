@@ -2,6 +2,7 @@ package com.nhnacademy.shoppingmall.product.repository.impl;
 
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.product.domain.Product;
+import com.nhnacademy.shoppingmall.product.exception.ProductNotFoundException;
 import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
 
 import java.sql.*;
@@ -9,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class ProductRepositoryImpl implements ProductRepository {
 
@@ -161,6 +163,64 @@ public class ProductRepositoryImpl implements ProductRepository {
         }
 
         throw new RuntimeException("product id 생성 실패");
+    }
+
+    @Override
+    public void updateProductStock(int productId, int stock) {
+        String sql = "update Products set product_stock = ? where product_id = ?";
+        Connection conn = DbConnectionThreadLocal.getConnection();
+
+        try(PreparedStatement psmt = conn.prepareStatement(sql)) {
+            psmt.setInt(1, stock);
+            psmt.setInt(2, productId);
+
+            int result = psmt.executeUpdate();
+
+            if(result == 0) {
+                throw new ProductNotFoundException(productId);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public List<Product> getProductsByIds(List<Integer> productIds) {
+        if (productIds == null || productIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        String placeholders = productIds.stream()
+                .map(id -> "?")
+                .collect(Collectors.joining(","));
+
+        String sql = "select * from Products where product_id in (" + placeholders + ")";
+
+        List<Product> products = new ArrayList<>();
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            for (int i = 0; i < productIds.size(); i++) {
+                ps.setInt(i + 1, productIds.get(i));
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    products.add(new Product(
+                            rs.getInt("product_id"),
+                            rs.getString("product_name"),
+                            rs.getInt("product_price"),
+                            rs.getInt("product_stock"),
+                            rs.getString("thumb_image"),
+                            rs.getString("detail_image")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("상품 목록 조회 중 오류 발생: " + e.getMessage(), e);
+        }
+
+        return products;
     }
 
     @Override

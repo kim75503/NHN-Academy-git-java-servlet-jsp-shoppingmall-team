@@ -10,7 +10,6 @@ public interface ProductRepository {
     int update(Product product);
     int deleteById(int productId);
     Optional<Product> findById(int productId);
-
     List<Product> findAll(int offset, int size);
     long totalCount();
 
@@ -24,6 +23,8 @@ public interface ProductRepository {
     long totalCountByCategoryIdsAndKeyword(List<Integer> categoryIds, String keyword);
 
     int saveAndGetId(Product product);
+    void updateProductStock(int productId, int stock);
+    List<Product> getProductsByIds(List<Integer> productIds);
 
     List<Product> findTopByCategoryId(int categoryId, int limit);
 }

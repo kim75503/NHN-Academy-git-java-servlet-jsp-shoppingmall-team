@@ -1,118 +1,156 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+
 <div class="container py-4">
-
-  <div class="mb-4">
-    <a href="${pageContext.request.contextPath}/index.do" class="btn btn-outline-secondary btn-sm">
-      ← 메인으로
-    </a>
-  </div>
-  <jsp:include page="/WEB-INF/views/shop/common/recent_products.jsp" />
-  <div class="row g-4">
-
-    <div class="col-lg-6">
-      <div class="card border-0 shadow-sm">
-        <div class="bg-light d-flex align-items-center justify-content-center rounded"
-             style="min-height: 480px; overflow: hidden;">
-          <c:choose>
-            <c:when test="${not empty product.detailImage}">
-              <img src="${pageContext.request.contextPath}/resources/uploads/${product.detailImage}"
-                   alt="${product.productName}"
-                   class="img-fluid"
-                   style="height: 90%; width: 90%; object-fit: cover;">
-            </c:when>
-            <c:when test="${not empty product.thumbImage}">
-              <img src="${pageContext.request.contextPath}/resources/uploads/${product.thumbImage}"
-                   alt="${product.productName}"
-                   class="img-fluid"
-                   style="height: 90%; width: 90%; object-fit: cover;">
-            </c:when>
-            <c:otherwise>
-              <img src="${pageContext.request.contextPath}/resources/no-image.png"
-                   alt="no-image"
-                   class="img-fluid"
-                   style="height: 90%; width: 90%; object-fit: cover;">
-            </c:otherwise>
-          </c:choose>
-        </div>
-      </div>
+    <%-- 상단 네비게이션 --%>
+    <div class="mb-4">
+        <a href="${pageContext.request.contextPath}/index.do" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>메인으로
+        </a>
     </div>
 
-    <div class="col-lg-6">
-      <div class="card border-0 shadow-sm h-100">
-        <div class="card-body p-4">
+    <jsp:include page="/WEB-INF/views/shop/common/recent_products.jsp" />
 
-          <div class="mb-3">
-            <c:forEach var="category" items="${categories}">
-              <span class="badge bg-secondary me-1">${category.categoryName}</span>
-            </c:forEach>
-          </div>
-
-          <h1 class="h2 fw-bold mb-3">${product.productName}</h1>
-
-          <span class="fs-3 fw-bold text-dark">
-             <fmt:formatNumber value="${product.productPrice}" pattern="#,###" />P
-          </span>
-
-          <div class="mb-4 text-muted">
-            상품번호: ${product.productId}
-          </div>
-
-          <hr>
-
-          <div class="mb-3">
-            <h2 class="h6 fw-bold">재고 상태</h2>
-            <c:choose>
-              <c:when test="${product.productStock > 0}">
-                <p class="mb-0">
-                  현재 <strong>${product.productStock}</strong>개 남아 있습니다.
-                </p>
-              </c:when>
-              <c:otherwise>
-                <p class="mb-0 text-danger">현재 품절된 상품입니다.</p>
-              </c:otherwise>
-            </c:choose>
-          </div>
-
-          <div class="mb-4">
-            <h2 class="h6 fw-bold">상품 안내</h2>
-            <p class="text-muted mb-0">
-              등록된 상품 정보와 이미지를 확인할 수 있습니다.
-              추후 이 영역에는 상품 설명, 배송 정보, 최근 본 상품 연동 기능을 확장할 수 있습니다.
-            </p>
-          </div>
-
-          <div class="d-grid gap-2 d-md-flex">
-            <button type="button" class="btn btn-dark flex-fill" disabled>
-              장바구니
-            </button>
-            <c:url var="backToListUrl" value="/product/list.do">
-              <c:if test="${not empty currentPageFromList}">
-                <c:param name="page" value="${currentPageFromList}" />
-              </c:if>
-
-              <c:if test="${not empty selectedCategoryIds}">
-                <c:forEach var="selectedCategoryId" items="${selectedCategoryIds}">
-                  <c:param name="categoryId" value="${selectedCategoryId}" />
-                </c:forEach>
-              </c:if>
-
-              <c:if test="${not empty keyword}">
-                <c:param name="keyword" value="${keyword}" />
-              </c:if>
-            </c:url>
-
-            <a href="${pageContext.request.contextPath}${backToListUrl}"
-               class="btn btn-outline-secondary flex-fill">
-              목록으로
-            </a>
-          </div>
-
+    <div class="row g-4 mt-2">
+        <%-- 왼쪽: 상품 이미지 영역 --%>
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="bg-light d-flex align-items-center justify-content-center rounded"
+                     style="min-height: 480px; overflow: hidden;">
+                    <c:choose>
+                        <c:when test="${not empty product.detailImage}">
+                            <img src="${pageContext.request.contextPath}/resources/uploads/${product.detailImage}"
+                                 alt="${product.productName}" class="img-fluid" style="max-height: 100%; object-fit: contain;">
+                        </c:when>
+                        <c:when test="${not empty product.thumbImage}">
+                            <img src="${pageContext.request.contextPath}/resources/uploads/${product.thumbImage}"
+                                 alt="${product.productName}" class="img-fluid" style="max-height: 100%; object-fit: contain;">
+                        </c:when>
+                        <c:otherwise>
+                            <img src="${pageContext.request.contextPath}/resources/no-image.png"
+                                 alt="no-image" class="img-fluid" style="max-height: 100%; object-fit: contain; padding: 24px;">
+                        </c:otherwise>
+                    </c:choose>
+                </div>
+            </div>
         </div>
-      </div>
+
+        <%-- 오른쪽: 상품 정보 및 구매 영역 --%>
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <%-- 카테고리 --%>
+                    <div class="mb-3">
+                        <c:forEach var="category" items="${categories}">
+                            <span class="badge bg-secondary me-1">${category.categoryName}</span>
+                        </c:forEach>
+                    </div>
+
+                    <h1 class="h2 fw-bold mb-3">${product.productName}</h1>
+
+                    <div class="mb-3">
+                        <span class="fs-3 fw-bold text-primary">
+                            ₩ <fmt:formatNumber value="${product.productPrice}" pattern="#,###"/>
+                        </span>
+                    </div>
+
+                    <div class="mb-4 text-muted small">
+                        상품번호: ${product.productId}
+                    </div>
+
+                    <hr>
+
+                    <%-- 재고 상태 --%>
+                    <div class="mb-4">
+                        <h2 class="h6 fw-bold"><i class="bi bi-box-seam me-1"></i>재고 상태</h2>
+                        <c:choose>
+                            <c:when test="${product.productStock > 0}">
+                                <p class="mb-0">현재 <strong>${product.productStock}</strong>개 남아 있습니다.</p>
+                            </c:when>
+                            <c:otherwise>
+                                <p class="mb-0 text-danger fw-bold">현재 품절된 상품입니다.</p>
+                            </c:otherwise>
+                        </c:choose>
+                    </div>
+
+                    <div class="mb-4">
+                        <h2 class="h6 fw-bold">상품 안내</h2>
+                        <p class="text-muted small mb-0">
+                            이 상품은 온라인 전용 상품으로 빠른 배송이 가능합니다.<br>
+                            결제 금액의 <strong>10%가 포인트로 적립</strong>됩니다.
+                        </p>
+                    </div>
+
+                    <%-- 구매 제어 영역 --%>
+                    <div class="mt-auto">
+                        <form id="orderForm">
+                            <%-- 파라미터명 수정을 위해 ID 부여 --%>
+                            <input type="hidden" id="p_id" name="product_id" value="${product.productId}">
+
+                            <div class="d-flex gap-2 mb-3">
+                                <%-- 수량 선택 --%>
+                                <div class="input-group" style="width: 140px;">
+                                    <span class="input-group-text bg-white">수량</span>
+                                    <input type="number" name="quantity" id="quantity" value="1" min="1"
+                                           max="${product.productStock}" class="form-control text-center">
+                                </div>
+
+                                <c:choose>
+                                    <c:when test="${product.productStock > 0}">
+                                        <%-- 장바구니 버튼 (POST) --%>
+                                        <button type="button" onclick="handleCart()" class="btn btn-outline-dark flex-fill py-3 fw-bold">
+                                            <i class="bi bi-cart-plus me-1"></i>장바구니
+                                        </button>
+                                        <%-- 바로 구매 버튼 (GET) --%>
+                                        <button type="button" onclick="handleBuy()" class="btn btn-warning flex-fill py-3 fw-bold">
+                                            바로 구매
+                                        </button>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <button type="button" class="btn btn-secondary flex-fill py-3 fw-bold disabled w-100">
+                                            품절되었습니다
+                                        </button>
+                                    </c:otherwise>
+                                </c:choose>
+                            </div>
+                        </form>
+
+                        <%-- 목록으로 버튼 (하단 독립 배치) --%>
+                        <div class="d-grid">
+                            <a href="${pageContext.request.contextPath}/product/list.do"
+                               class="btn btn-outline-secondary py-2 mt-2">
+                                <i class="bi bi-list me-1"></i>목록으로 돌아가기
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-
-  </div>
-
 </div>
+
+<jsp:include page="/WEB-INF/views/shop/common/recent_products.jsp" />
+
+<script>
+    const form = document.getElementById('orderForm');
+    const pIdInput = document.getElementById('p_id');
+
+    // 장바구니 추가 로직 (POST)
+    function handleCart() {
+        // 장바구니 컨트롤러는 'product_id'라는 파라미터명을 쓴다고 가정
+        pIdInput.name = "product_id";
+        form.method = "POST";
+        form.action = "${pageContext.request.contextPath}/cart/add.do";
+        form.submit();
+    }
+
+    // 바로 구매 로직 (GET)
+    function handleBuy() {
+        // 주문 폼 컨트롤러는 'productIds'라는 파라미터명을 쓴다고 가정
+        pIdInput.name = "productIds";
+        form.method = "GET";
+        form.action = "${pageContext.request.contextPath}/order/form.do";
+        form.submit();
+    }
+</script>

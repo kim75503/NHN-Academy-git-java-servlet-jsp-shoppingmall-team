@@ -13,8 +13,11 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Order {
-    private Integer orderId;
+    private Long orderId;
+    private String orderNumber;
+    private OrderStatus orderStatus;
     private String userId;
     private Integer totalAmount;
+    private Integer savedPoint;
     private LocalDateTime orderedAt;
 }
