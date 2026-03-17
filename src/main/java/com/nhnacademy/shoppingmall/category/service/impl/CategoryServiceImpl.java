@@ -48,7 +48,13 @@ public class CategoryServiceImpl implements CategoryService {
         return new Page<>(categories, totalCount);
     }
 
-
+    @Override
+    public Category getTopPriorityCategoryByKeyword(String keyword) {
+        return categoryRepository.findTopPriorityCategoryByKeyword(keyword);
+    }
 
 
 }
+
+
+

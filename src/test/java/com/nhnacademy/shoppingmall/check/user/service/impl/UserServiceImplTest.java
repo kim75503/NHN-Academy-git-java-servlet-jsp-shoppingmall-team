@@ -29,7 +29,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 
 @Slf4j
 @ExtendWith(MockitoExtension.class)
-class UserServiceImplTest {
+class   UserServiceImplTest {
 
     @Mock
     UserRepository userRepository;
