@@ -11,11 +11,16 @@ import com.nhnacademy.shoppingmall.user.repository.UserRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+@Service
 @RequiredArgsConstructor
 public class PointServiceImpl implements PointService {
     private final PointHistoryRepository pointHistoryRepository;
     private final UserRepository userRepository;
+
+    @Transactional
     @Override
     public void addPoint(String userId, int amount, String description) {
         User user = userRepository.findById(userId)
@@ -36,6 +41,7 @@ public class PointServiceImpl implements PointService {
         userRepository.updatePoint(userId, amount);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public Page<PointHistory> getPointHistories(String userId, int page, int pageSize) {
         return pointHistoryRepository.findAllByUserId(userId, page, pageSize);

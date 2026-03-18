@@ -16,12 +16,16 @@ import com.nhnacademy.shoppingmall.user.repository.UserRepository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+@Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UserEventPublisher publisher;
 
+    @Transactional(readOnly = true)
     @Override
     public User getUser(String userId){
         //todo#4-1 회원조회
@@ -29,6 +33,7 @@ public class UserServiceImpl implements UserService {
 
     }
 
+    @Transactional
     @Override
     public void saveUser(User user, RequestChannel requestChannel) {
         //todo#4-2 회원등록
@@ -39,6 +44,7 @@ public class UserServiceImpl implements UserService {
         publisher.publish(new SignUpSuccessEvent(user, requestChannel));
     }
 
+    @Transactional
     @Override
     public void updateUser(User user) {
         //todo#4-3 회원수정
@@ -48,6 +54,7 @@ public class UserServiceImpl implements UserService {
         userRepository.update(user);
     }
 
+    @Transactional
     @Override
     public void deleteUser(String userId) {
         //todo#4-4 회원삭제
@@ -57,6 +64,7 @@ public class UserServiceImpl implements UserService {
         userRepository.deleteByUserId(userId);
     }
 
+    @Transactional
     @Override
     public User doLogin(String userId, String userPassword, Cart guestCart, RequestChannel requestChannel) {
         //todo#4-5 로그인 구현, userId, userPassword로 일치하는 회원 조회
@@ -76,17 +84,20 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public void doLogout(User user, Cart sessionCart, RequestChannel requestChannel) {
         if (user != null) {
             publisher.publish(new LogoutSuccessEvent(user, sessionCart, requestChannel));
         }
     }
 
+    @Transactional(readOnly = true)
     @Override
     public Page<User> getAllUsers(int page, int pageSize) {
         return userRepository.findAll(page, pageSize);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public int getAllUserCount() {
         return userRepository.countByAllUser();

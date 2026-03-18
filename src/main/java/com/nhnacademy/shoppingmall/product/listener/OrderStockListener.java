@@ -7,13 +7,13 @@ import com.nhnacademy.shoppingmall.common.event.OrderPlacedEvent;
 import com.nhnacademy.shoppingmall.order.domain.OrderDetail;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.service.ProductService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
+@Component
+@RequiredArgsConstructor
 public class OrderStockListener implements OrderEventListener {
     private final ProductService productService;
-
-    public OrderStockListener(ProductService productService) {
-        this.productService = productService;
-    }
 
     @Override
     public void handle(OrderEvent event) {

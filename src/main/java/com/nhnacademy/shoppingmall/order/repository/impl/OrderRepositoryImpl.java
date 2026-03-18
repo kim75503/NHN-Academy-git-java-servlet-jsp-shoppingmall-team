@@ -1,6 +1,5 @@
 package com.nhnacademy.shoppingmall.order.repository.impl;
 
-import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.order.domain.Order;
 import com.nhnacademy.shoppingmall.order.domain.OrderStatus;
@@ -16,12 +15,19 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import javax.sql.DataSource;
+import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.datasource.DataSourceUtils;
+import org.springframework.stereotype.Repository;
 
+@Repository
+@RequiredArgsConstructor
 public class OrderRepositoryImpl implements OrderRepository {
+    private final DataSource dataSource;
     @Override
     public int save(Order order) {
         String sql = "insert into Orders (order_number, order_status, user_id, total_amount,saved_point, ordered_at) values (?, ?, ?, ?, ?, ?)";
-        Connection conn = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
 
         try(PreparedStatement psmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             psmt.setString(1, order.getOrderNumber());
@@ -48,7 +54,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     public Optional<Order> findById(Long orderId) {
         String sql = "select * from Orders where order_id = ?";
 
-        Connection conn = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
 
         try(PreparedStatement psmt = conn.prepareStatement(sql)) {
             psmt.setLong(1, orderId);
@@ -66,7 +72,7 @@ public class OrderRepositoryImpl implements OrderRepository {
 
     @Override
     public Page<Order> findAllByUserId(String userId, OrderStatus status, int page, int pageSize) {
-        Connection conn = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
         int offset = (page - 1) * pageSize;
         List<Order> orders = new ArrayList<>();
         long totalCount = 0;
@@ -117,12 +123,12 @@ public class OrderRepositoryImpl implements OrderRepository {
             countSql.append(" WHERE order_status = ?");
         }
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
         List<Order> content = new ArrayList<>();
         long total = 0;
 
         try {
-            try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
+            try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
                 int paramIdx = 1;
                 if (status != null) {
                     ps.setString(paramIdx++, status.name());
@@ -137,7 +143,7 @@ public class OrderRepositoryImpl implements OrderRepository {
                 }
             }
 
-            try (PreparedStatement ps = connection.prepareStatement(countSql.toString())) {
+            try (PreparedStatement ps = conn.prepareStatement(countSql.toString())) {
                 if (status != null) {
                     ps.setString(1, status.name());
                 }
@@ -157,7 +163,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     @Override
     public int updateStatus(Long orderId, String status) {
         String sql = "update Orders set order_status = ? where order_id = ?";
-        Connection conn = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
 
         try (PreparedStatement psmt = conn.prepareStatement(sql)) {
             psmt.setString(1, status);
@@ -186,9 +192,9 @@ public class OrderRepositoryImpl implements OrderRepository {
 
         List<CheckoutItemDto> checkoutItems = new ArrayList<>();
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
 
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
             for (int i = 0; i < productIds.size(); i++) {
                 ps.setInt(i + 1, productIds.get(i));
@@ -215,7 +221,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     @Override
     public Optional<Order> findByOrderNumber(String orderNumber) {
         String sql = "select * from Orders where order_number = ?";
-        Connection conn = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
 
         try(PreparedStatement psmt = conn.prepareStatement(sql)) {
             psmt.setString(1, orderNumber);
@@ -234,7 +240,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     @Override
     public int countTodayOrders() {
         String sql = "select count(*) from Orders where date(ordered_at) = CURRENT_DATE";
-        Connection conn = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
 
         try (PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -248,7 +254,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     @Override
     public long sumTodaySalesAmount() {
         String sql = "select sum(total_amount) from Orders where date(ordered_at) = CURRENT_DATE";
-        Connection conn = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
 
         try (PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -263,7 +269,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     public List<Order> getRecentOrders(int limit) {
         String sql = "select * from Orders order by ordered_at desc LIMIT ?";
         List<Order> orders = new ArrayList<>();
-        Connection conn = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, limit);

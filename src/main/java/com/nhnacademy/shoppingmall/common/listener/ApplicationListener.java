@@ -13,6 +13,7 @@ import jakarta.servlet.ServletContextListener;
 
 @WebListener
 @Slf4j
+
 public class ApplicationListener implements ServletContextListener {
     private final UserService userService = new UserServiceImpl(new UserRepositoryImpl(), null);
     private WorkerThread workerThread;
