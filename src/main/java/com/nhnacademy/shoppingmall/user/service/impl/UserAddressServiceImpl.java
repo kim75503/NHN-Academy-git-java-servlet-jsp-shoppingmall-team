@@ -7,11 +7,15 @@ import com.nhnacademy.shoppingmall.user.service.UserAddressService;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+@Service
 @RequiredArgsConstructor
 public class UserAddressServiceImpl implements UserAddressService {
     private final UserAddressRepository userAddressRepository;
 
+    @Transactional
     @Override
     public void registerAddress(UserAddress userAddress) {
         if(Objects.isNull(userAddress)) {
@@ -20,6 +24,7 @@ public class UserAddressServiceImpl implements UserAddressService {
         userAddressRepository.save(userAddress);
     }
 
+    @Transactional
     @Override
     public void modifyAddress(UserAddress userAddress) {
         if(Objects.isNull(userAddress)) {
@@ -31,6 +36,7 @@ public class UserAddressServiceImpl implements UserAddressService {
         userAddressRepository.update(userAddress);
     }
 
+    @Transactional
     @Override
     public void removeAddress(Long addressId) {
         if(Objects.isNull(addressId)) {
@@ -39,11 +45,13 @@ public class UserAddressServiceImpl implements UserAddressService {
         userAddressRepository.deleteByAddressId(addressId);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public List<UserAddress> getUserAddresses(String userId) {
         return userAddressRepository.findAllByUserId(userId);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public UserAddress getAddress(Long addressId) {
         return userAddressRepository.findById(addressId)

@@ -1,20 +1,26 @@
 package com.nhnacademy.shoppingmall.point.repository.impl;
 
-import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.point.domain.PointHistory;
 import com.nhnacademy.shoppingmall.point.repository.PointHistoryRepository;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import javax.sql.DataSource;
+import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.datasource.DataSourceUtils;
+import org.springframework.stereotype.Repository;
 
+@Repository
+@RequiredArgsConstructor
 public class PointHistoryRepositoryImpl implements PointHistoryRepository {
+    private final DataSource dataSource;
 
     @Override
     public int save(PointHistory history) {
         String sql = "insert into Point_History (user_id, amount, description, created_at) values (?, ?, ?, ?)";
 
-        Connection conn = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, history.getUserId());
@@ -30,7 +36,7 @@ public class PointHistoryRepositoryImpl implements PointHistoryRepository {
 
     @Override
     public Page<PointHistory> findAllByUserId(String userId, int page, int pageSize) {
-        Connection conn = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
 
         String sql = "select history_id, user_id, amount, description, created_at " +
                 "from Point_History where user_id = ? order by created_at desc LIMIT ? offset ?";

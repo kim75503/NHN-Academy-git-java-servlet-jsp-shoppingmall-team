@@ -20,15 +20,19 @@ import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @RequiredArgsConstructor
+@Service
 public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
     private final OrderDetailRepository orderDetailRepository;
     private final ProductService productService;
     private final OrderEventPublisher publisher;
 
+    @Transactional
     @Override
     public void placeOrder(Order order, List<OrderDetail> details, RequestChannel requestChannel) {
         int rewardPoint = (int) (order.getTotalAmount() * 0.1);
@@ -44,6 +48,7 @@ public class OrderServiceImpl implements OrderService {
         publisher.publish(new OrderPlacedEvent(order, details, requestChannel));
     }
 
+    @Transactional
     @Override
     public void cancelOrder(Long orderId, RequestChannel requestChannel) {
         Order order = orderRepository.findById(orderId)
@@ -60,11 +65,13 @@ public class OrderServiceImpl implements OrderService {
         publisher.publish(new OrderCanceledEvent(order, details, requestChannel));
     }
 
+    @Transactional(readOnly = true)
     @Override
     public Page<Order> getAllOrderList(OrderStatus status, int page, int size) {
         return orderRepository.findAll(status, page, size);
     }
 
+    @Transactional
     @Override
     public void updateOrderStatus(Long orderId, OrderStatus status, RequestChannel requestChannel) {
         Order order = orderRepository.findById(orderId)
@@ -78,6 +85,7 @@ public class OrderServiceImpl implements OrderService {
         }
     }
 
+    @Transactional(readOnly = true)
     @Override
     public OrderDetailViewDto getOrderDetail(Long orderId) {
         Order order = orderRepository.findById(orderId)
@@ -99,26 +107,31 @@ public class OrderServiceImpl implements OrderService {
         return new OrderDetailViewDto(order, items);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public int countTodayOrders() {
         return orderRepository.countTodayOrders();
     }
 
+    @Transactional(readOnly = true)
     @Override
     public long sumTodaySalesAmount() {
         return orderRepository.sumTodaySalesAmount();
     }
 
+    @Transactional(readOnly = true)
     @Override
     public List<Order> getRecentOrders(int limit) {
         return orderRepository.getRecentOrders(limit);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public Page<Order> getOrderList(String userId, OrderStatus status, int page, int size) {
         return orderRepository.findAllByUserId(userId, status, page, size);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public Order getOrderByOrderNumber(String orderNumber) {
         return orderRepository.findByOrderNumber(orderNumber)

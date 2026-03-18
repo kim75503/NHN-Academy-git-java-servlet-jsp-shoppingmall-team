@@ -8,9 +8,11 @@ import com.nhnacademy.shoppingmall.order.domain.Order;
 import com.nhnacademy.shoppingmall.point.service.PointService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 @Slf4j
 @RequiredArgsConstructor
+@Component
 public class OrderPointPaymentListener implements OrderEventListener {
     private final PointService pointService;
 

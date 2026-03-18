@@ -1,17 +1,12 @@
 package com.nhnacademy.shoppingmall.thread.request.impl;
 
-import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
-import com.nhnacademy.shoppingmall.point.repository.impl.PointHistoryRepositoryImpl;
 import com.nhnacademy.shoppingmall.point.service.PointService;
-import com.nhnacademy.shoppingmall.point.service.impl.PointServiceImpl;
 import com.nhnacademy.shoppingmall.thread.request.ChannelRequest;
-import com.nhnacademy.shoppingmall.user.repository.impl.UserRepositoryImpl;
 import lombok.extern.slf4j.Slf4j;
 
 import java.sql.SQLException;
 
 @Slf4j
-
 public class PointChannelRequest extends ChannelRequest {
     private final String userId;
     private final int amount;
