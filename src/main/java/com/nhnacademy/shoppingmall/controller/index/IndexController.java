@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 public class IndexController{
-    @GetMapping("/")
+    @GetMapping({"/", "index.do"})
     public String welcome() {
         return "redirect:/product/list.do";
     }

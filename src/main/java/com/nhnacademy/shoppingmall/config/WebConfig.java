@@ -35,6 +35,6 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new LayoutInterceptor())
-                .addPathPatterns("/**/*.do"); // 모든 .do 요청에 레이아웃 적용
+                .addPathPatterns("/**/*.do");
     }
 }

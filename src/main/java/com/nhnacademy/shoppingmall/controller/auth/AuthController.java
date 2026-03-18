@@ -6,7 +6,6 @@ import com.nhnacademy.shoppingmall.thread.channel.RequestChannel;
 import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.exception.UserNotFoundException;
 import com.nhnacademy.shoppingmall.user.service.UserService;
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +24,7 @@ public class AuthController {
 
     private final UserService userService;
     private final CartService cartService;
+    private final RequestChannel requestChannel;
 
     @GetMapping("/login.do")
     public String loginForm(HttpSession session) {
@@ -38,16 +38,13 @@ public class AuthController {
     public String loginAction(@RequestParam("user_id") String userId,
                               @RequestParam("user_password") String userPassword,
                               HttpSession session,
-                              ServletContext servletContext,
                               Model model) {
         try {
-            RequestChannel requestChannel = (RequestChannel) servletContext.getAttribute("requestChannel");
             Cart guestCart = (Cart) session.getAttribute("cart");
-
             User user = userService.doLogin(userId, userPassword, guestCart, requestChannel);
 
             session.setAttribute("user", user);
-            session.setMaxInactiveInterval(60 * 60); // 1시간
+            session.setMaxInactiveInterval(60 * 60);
 
             Cart dbCart = cartService.getCartByUserId(user.getUserId());
             session.setAttribute("cart", dbCart);
@@ -62,10 +59,9 @@ public class AuthController {
     }
 
     @PostMapping("/logoutAction.do")
-    public String logout(HttpSession session, ServletContext servletContext) {
+    public String logout(HttpSession session) { // ServletContext 제거
         User user = (User) session.getAttribute("user");
         Cart cart = (Cart) session.getAttribute("cart");
-        RequestChannel requestChannel = (RequestChannel) servletContext.getAttribute("requestChannel");
 
         if (user != null) {
             userService.doLogout(user, cart, requestChannel);
@@ -85,13 +81,11 @@ public class AuthController {
     public String signUpAction(@RequestParam("user_id") String userId,
                                @RequestParam("user_name") String userName,
                                @RequestParam("user_password") String userPassword,
-                               @RequestParam("user_birth") String userBirth,
-                               ServletContext servletContext) {
+                               @RequestParam("user_birth") String userBirth) {
         try {
             User newUser = new User(userId, userName, userPassword, userBirth,
                     User.Auth.ROLE_USER, 0, LocalDateTime.now(), null);
 
-            RequestChannel requestChannel = (RequestChannel) servletContext.getAttribute("requestChannel");
             userService.saveUser(newUser, requestChannel);
 
             log.info("회원가입 성공: {}", userId);
