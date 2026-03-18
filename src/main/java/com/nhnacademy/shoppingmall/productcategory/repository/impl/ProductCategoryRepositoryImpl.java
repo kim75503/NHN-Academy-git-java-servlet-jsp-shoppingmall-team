@@ -1,10 +1,15 @@
 package com.nhnacademy.shoppingmall.productcategory.repository.impl;
 
 import com.nhnacademy.shoppingmall.category.domain.Category;
-import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.productcategory.repository.ProductCategoryRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.datasource.DataSourceUtils;
+import org.springframework.stereotype.Repository;
 
 
+
+import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -12,12 +17,19 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+
+@Repository
+@RequiredArgsConstructor
 public class ProductCategoryRepositoryImpl implements ProductCategoryRepository {
+
+
+    private final DataSource datasource;
+
 
     @Override
     public int save(int productId, int categoryId) {
         String sql = "insert into Product_Category(product_id, category_id) values (?, ?)";
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, productId);
@@ -31,7 +43,7 @@ public class ProductCategoryRepositoryImpl implements ProductCategoryRepository 
     @Override
     public int deleteByProductId(int productId) {
         String sql = "delete from Product_Category where product_id = ?";
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, productId);
@@ -44,7 +56,7 @@ public class ProductCategoryRepositoryImpl implements ProductCategoryRepository 
     @Override
     public List<Integer> findCategoryIdsByProductId(int productId) {
         String sql = "select category_id from Product_Category where product_id = ?";
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
         List<Integer> categoryIds = new ArrayList<>();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -65,7 +77,7 @@ public class ProductCategoryRepositoryImpl implements ProductCategoryRepository 
     @Override
     public int countByProductId(int productId) {
         String sql = "select count(*) as cnt from Product_Category where product_id = ?";
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, productId);
@@ -90,7 +102,7 @@ public class ProductCategoryRepositoryImpl implements ProductCategoryRepository 
                 "where pc.product_id = ? " +
                 "order by c.sort_order asc";
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
         List<Category> categories = new ArrayList<>();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {

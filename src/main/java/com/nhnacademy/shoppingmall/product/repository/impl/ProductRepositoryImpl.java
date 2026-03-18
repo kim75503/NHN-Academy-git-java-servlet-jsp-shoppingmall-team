@@ -1,10 +1,14 @@
 package com.nhnacademy.shoppingmall.product.repository.impl;
 
-import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.exception.ProductNotFoundException;
 import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.datasource.DataSourceUtils;
+import org.springframework.stereotype.Repository;
 
+import javax.sql.DataSource;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -12,12 +16,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+@Repository
+@RequiredArgsConstructor
 public class ProductRepositoryImpl implements ProductRepository {
+
+    private final DataSource datasource;
 
     @Override
     public int save(Product product) {
         String sql = "insert into Products(product_name, product_price, product_stock, thumb_image, detail_image) values (?, ?, ?, ?, ?)";
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
 
         try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, product.getProductName());
@@ -35,7 +43,7 @@ public class ProductRepositoryImpl implements ProductRepository {
     @Override
     public int update(Product product) {
         String sql = "update Products set product_name = ?, product_price = ?, product_stock = ?, thumb_image = ?, detail_image = ? where product_id = ?";
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, product.getProductName());
@@ -54,7 +62,7 @@ public class ProductRepositoryImpl implements ProductRepository {
     @Override
     public int deleteById(int productId) {
         String sql = "delete from Products where product_id = ?";
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, productId);
@@ -67,7 +75,7 @@ public class ProductRepositoryImpl implements ProductRepository {
     @Override
     public Optional<Product> findById(int productId) {
         String sql = "select product_id, product_name, product_price, product_stock, thumb_image, detail_image from Products where product_id = ?";
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, productId);
@@ -95,7 +103,7 @@ public class ProductRepositoryImpl implements ProductRepository {
     public List<Product> findAll(int offset, int size) {
         String sql = "select product_id, product_name, product_price, product_stock, thumb_image, detail_image " +
                 "from Products order by product_id desc limit ?, ?";
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
 
         List<Product> products = new ArrayList<>();
 
@@ -125,7 +133,7 @@ public class ProductRepositoryImpl implements ProductRepository {
     @Override
     public long totalCount() {
         String sql = "select count(*) as cnt from Products";
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
 
         try (PreparedStatement ps = connection.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -142,7 +150,7 @@ public class ProductRepositoryImpl implements ProductRepository {
     @Override
     public int saveAndGetId(Product product) {
         String sql = "insert into Products(product_name, product_price, product_stock, thumb_image, detail_image) values (?, ?, ?, ?, ?)";
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
 
         try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, product.getProductName());
@@ -168,9 +176,9 @@ public class ProductRepositoryImpl implements ProductRepository {
     @Override
     public void updateProductStock(int productId, int stock) {
         String sql = "update Products set product_stock = ? where product_id = ?";
-        Connection conn = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
 
-        try(PreparedStatement psmt = conn.prepareStatement(sql)) {
+        try(PreparedStatement psmt = connection.prepareStatement(sql)) {
             psmt.setInt(1, stock);
             psmt.setInt(2, productId);
 
@@ -197,7 +205,7 @@ public class ProductRepositoryImpl implements ProductRepository {
         String sql = "select * from Products where product_id in (" + placeholders + ")";
 
         List<Product> products = new ArrayList<>();
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             for (int i = 0; i < productIds.size(); i++) {
@@ -234,7 +242,7 @@ public class ProductRepositoryImpl implements ProductRepository {
                 "order by p.product_id desc " +
                 "limit ?, ?";
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
         List<Product> products = new ArrayList<>();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -275,7 +283,7 @@ public class ProductRepositoryImpl implements ProductRepository {
                 "join Product_Category pc on p.product_id = pc.product_id " +
                 "where pc.category_id in (" + placeholders + ")";
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             int index = 1;
@@ -304,7 +312,7 @@ public class ProductRepositoryImpl implements ProductRepository {
                 "order by product_id desc " +
                 "limit ?, ?";
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
         List<Product> products = new ArrayList<>();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -337,7 +345,7 @@ public class ProductRepositoryImpl implements ProductRepository {
                 "from Products " +
                 "where product_name like ?";
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, "%" + keyword + "%");
@@ -366,7 +374,7 @@ public class ProductRepositoryImpl implements ProductRepository {
                 "order by p.product_id desc " +
                 "limit ?, ?";
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
         List<Product> products = new ArrayList<>();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -409,7 +417,7 @@ public class ProductRepositoryImpl implements ProductRepository {
                 "where pc.category_id in (" + placeholders + ") " +
                 "and p.product_name like ?";
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             int index = 1;
@@ -441,7 +449,7 @@ public class ProductRepositoryImpl implements ProductRepository {
                 "order by p.product_id desc " +
                 "limit ?";
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
         List<Product> products = new ArrayList<>();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {

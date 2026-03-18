@@ -29,7 +29,6 @@ public class AdminMainController{
         stats.put("todaySalesAmount", orderService.sumTodaySalesAmount());
           stats.put("todayUserCount", userService.getAllUserCount());
 
-
         List<Order> recentOrders = orderService.getRecentOrders(10);
 
         model.addAttribute("stats", stats);
