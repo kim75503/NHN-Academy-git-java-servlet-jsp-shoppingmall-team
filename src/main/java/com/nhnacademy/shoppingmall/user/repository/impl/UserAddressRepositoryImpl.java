@@ -1,20 +1,26 @@
 package com.nhnacademy.shoppingmall.user.repository.impl;
 
 
-import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.user.domain.UserAddress;
 import com.nhnacademy.shoppingmall.user.repository.UserAddressRepository;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import javax.sql.DataSource;
+import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.datasource.DataSourceUtils;
+import org.springframework.stereotype.Repository;
 
+@Repository
+@RequiredArgsConstructor
 public class UserAddressRepositoryImpl implements UserAddressRepository {
+    private final DataSource dataSource;
 
     @Override
     public int save(UserAddress userAddress) {
         String sql = "insert into User_Addresses (user_id, address_detail) values (?, ?)";
-        Connection conn = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
 
         try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
@@ -38,8 +44,9 @@ public class UserAddressRepositoryImpl implements UserAddressRepository {
     public int update(UserAddress userAddress) {
         String sql = "update User_Addresses set address_detail = ? where address_id = ?";
 
-        Connection conn = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
         try(PreparedStatement ps = conn.prepareStatement(sql)) {
+
 
             ps.setString(1, userAddress.getAddressDetail());
             ps.setLong(2, userAddress.getAddressId());
@@ -54,7 +61,7 @@ public class UserAddressRepositoryImpl implements UserAddressRepository {
     public int deleteByAddressId(Long addressId) {
         String sql = "delete from User_Addresses where address_id = ?";
 
-        Connection conn = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
         try(PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setLong(1, addressId);
@@ -69,7 +76,7 @@ public class UserAddressRepositoryImpl implements UserAddressRepository {
         String sql = "select address_id, user_id, address_detail from User_Addresses where user_id = ?";
         List<UserAddress> addressList = new ArrayList<>();
 
-        Connection conn = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, userId);
@@ -92,7 +99,7 @@ public class UserAddressRepositoryImpl implements UserAddressRepository {
     @Override
     public Optional<UserAddress> findById(Long addressId) {
         String sql = "SELECT address_id, user_id, address_detail FROM User_Addresses WHERE address_id = ?";
-        Connection conn = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
