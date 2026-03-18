@@ -1,6 +1,7 @@
 package com.nhnacademy.shoppingmall.config;
 
-import com.nhnacademy.springmigration.controller.ControllerBase;
+
+import com.nhnacademy.shoppingmall.controller.ControllerBase;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.stereotype.Controller;

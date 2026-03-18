@@ -6,8 +6,7 @@ import com.nhnacademy.shoppingmall.cart.repository.impl.CartRepositoryImpl;
 import com.nhnacademy.shoppingmall.cart.service.CartService;
 import com.nhnacademy.shoppingmall.cart.service.impl.CartServiceImpl;
 import com.nhnacademy.shoppingmall.common.event.UserEventPublisher;
-import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
-import com.nhnacademy.shoppingmall.common.mvc.controller.BaseController;
+
 import com.nhnacademy.shoppingmall.point.listener.UserPointRewardListener;
 import com.nhnacademy.shoppingmall.point.repository.impl.PointHistoryRepositoryImpl;
 import com.nhnacademy.shoppingmall.point.service.impl.PointServiceImpl;
@@ -21,15 +20,21 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 
 @Slf4j
-@RequestMapping(method = RequestMapping.Method.POST, value = "/loginAction.do")
-public class LoginPostController implements BaseController {
+@Controller
+public class LoginPostController   {
 
     private final UserService userService;
     private final CartService cartService;
 
     public LoginPostController() {
+
+
         UserEventPublisher userEventPublisher = new UserEventPublisher();
 
         userEventPublisher.addListener(new UserPointRewardListener(
@@ -41,7 +46,7 @@ public class LoginPostController implements BaseController {
         this.cartService = new CartServiceImpl(new CartRepositoryImpl());
     }
 
-    @Override
+    @RequestMapping(method = RequestMethod.POST, value = "/loginAction.do")
     public String execute(HttpServletRequest req, HttpServletResponse resp) {
         String userId = req.getParameter("user_id");
         String userPassword = req.getParameter("user_password");

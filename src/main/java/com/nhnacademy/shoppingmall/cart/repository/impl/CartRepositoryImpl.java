@@ -2,7 +2,12 @@ package com.nhnacademy.shoppingmall.cart.repository.impl;
 
 import com.nhnacademy.shoppingmall.cart.domain.CartItem;
 import com.nhnacademy.shoppingmall.cart.repository.CartRepository;
-import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
+import lombok.RequiredArgsConstructor;
+import org.apache.taglibs.standard.tag.common.sql.DataSourceUtil;
+import org.springframework.jdbc.datasource.DataSourceUtils;
+import org.springframework.stereotype.Repository;
+
+import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -10,12 +15,16 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+@Repository
+@RequiredArgsConstructor
 public class CartRepositoryImpl implements CartRepository {
+
+    private final DataSource datasource;
 
     @Override
     public void createCartIfNotExists(String userId) {
         String sql = "insert ignore into Cart (user_id) values (?)";
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
 
         try (PreparedStatement psmt = connection.prepareStatement(sql)) {
             psmt.setString(1, userId);
@@ -31,7 +40,7 @@ public class CartRepositoryImpl implements CartRepository {
                 "select cart_id, ?, ? from Cart where user_id = ? " +
                 "on duplicate key update quantity = quantity + ?";
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
 
         try(PreparedStatement psmt = connection.prepareStatement(sql)) {
             psmt.setInt(1, productId);
@@ -52,7 +61,7 @@ public class CartRepositoryImpl implements CartRepository {
                 "join Products p on ci.product_id = p.product_id " +
                 "where c.user_id = ?";
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
         List<CartItem> items = new ArrayList<>();
 
         try (PreparedStatement psmt = connection.prepareStatement(sql)) {
@@ -79,7 +88,7 @@ public class CartRepositoryImpl implements CartRepository {
                 "join Cart c on ci.cart_id = c.cart_id " +
                 "where c.user_id = ? and ci.product_id = ?";
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
         try(PreparedStatement psmt = connection.prepareStatement(sql)) {
             psmt.setString(1, userId);
             psmt.setInt(2, productId);
@@ -95,7 +104,7 @@ public class CartRepositoryImpl implements CartRepository {
                 "join Cart c on ci.cart_id = c.cart_id " +
                 "where c.user_id = ?";
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
         try (PreparedStatement psmt = connection.prepareStatement(sql)) {
             psmt.setString(1, userId);
             psmt.executeUpdate();
@@ -111,7 +120,7 @@ public class CartRepositoryImpl implements CartRepository {
                 "set ci.quantity = ? " +
                 "where c.user_id = ? and ci.product_id = ?";
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(datasource);
         try (PreparedStatement psmt = connection.prepareStatement(sql)) {
             psmt.setInt(1, quantity);
             psmt.setString(2, userId);

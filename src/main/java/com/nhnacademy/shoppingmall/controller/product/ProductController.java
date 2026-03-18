@@ -1,33 +1,31 @@
 package com.nhnacademy.shoppingmall.controller.product;
 
 import com.nhnacademy.shoppingmall.category.domain.Category;
-import com.nhnacademy.shoppingmall.category.repository.impl.CategoryRepositoryImpl;
 import com.nhnacademy.shoppingmall.category.service.CategoryService;
-import com.nhnacademy.shoppingmall.category.service.impl.CategoryServiceImpl;
-import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
-import com.nhnacademy.shoppingmall.common.mvc.controller.BaseController;
 import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.product.domain.Product;
-import com.nhnacademy.shoppingmall.product.repository.impl.ProductRepositoryImpl;
 import com.nhnacademy.shoppingmall.product.service.ProductService;
-import com.nhnacademy.shoppingmall.product.service.impl.ProductServiceImpl;
-import com.nhnacademy.shoppingmall.productcategory.repository.impl.ProductCategoryRepositoryImpl;
+import com.nhnacademy.shoppingmall.productcategory.service.ProductCategoryService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.util.*;
 
-@RequestMapping(method = RequestMapping.Method.GET, value = "/product/list.do")
-public class ProductListController implements BaseController {
+@Controller
+@RequiredArgsConstructor
+@RequestMapping("/product")
+public class ProductController {
 
-    private final ProductService productService =
-            new ProductServiceImpl(new ProductRepositoryImpl(), new ProductCategoryRepositoryImpl());
+    private final ProductService productService;
+    private final CategoryService categoryService;
+    private final ProductCategoryService productCategoryService;
 
-    private final CategoryService categoryService =
-            new CategoryServiceImpl(new CategoryRepositoryImpl());
-
-    @Override
-    public String execute(HttpServletRequest req, HttpServletResponse resp) {
+    @GetMapping("/list.do")
+    public String list(HttpServletRequest req, HttpServletResponse resp) {
         int page = 1;
         String pageParam = req.getParameter("page");
         if (pageParam != null && !pageParam.isBlank()) {
@@ -91,5 +89,60 @@ public class ProductListController implements BaseController {
         req.setAttribute("recommendedProducts", recommendedProducts);
 
         return "shop/product/product_list";
+    }
+
+    @GetMapping("/view.do")
+    public String view(HttpServletRequest req, HttpServletResponse resp) {
+        String productIdParam = req.getParameter("productId");
+
+        if (productIdParam == null || productIdParam.isBlank()) {
+            return "redirect:/index.do";
+        }
+
+        int productId;
+        try {
+            productId = Integer.parseInt(productIdParam);
+        } catch (NumberFormatException e) {
+            return "redirect:/index.do";
+        }
+
+        Product product = productService.getProduct(productId);
+        if (product == null) {
+            return "redirect:/index.do";
+        }
+        List<Category> categories = productCategoryService.getCategoriesByProductId(productId);
+
+        updateRecentProducts(req, product);
+
+        String[] selectedCategoryIds = req.getParameterValues("categoryId");
+        String page = req.getParameter("page");
+        String keyword = req.getParameter("keyword");
+
+        req.setAttribute("product", product);
+        req.setAttribute("categories", categories);
+        req.setAttribute("selectedCategoryIds", selectedCategoryIds);
+        req.setAttribute("currentPageFromList", page);
+        req.setAttribute("keyword", keyword);
+
+        return "shop/product/product_view";
+    }
+
+    @SuppressWarnings("unchecked")
+    private void updateRecentProducts(HttpServletRequest req, Product product) {
+        List<Product> recentProducts =
+                (List<Product>) req.getSession().getAttribute("recentProducts");
+
+        if (recentProducts == null) {
+            recentProducts = new java.util.LinkedList<>();
+        }
+
+        recentProducts.removeIf(p -> p.getProductId() == product.getProductId());
+        recentProducts.add(0, product);
+
+        while (recentProducts.size() > 5) {
+            recentProducts.remove(recentProducts.size() - 1);
+        }
+
+        req.getSession().setAttribute("recentProducts", recentProducts);
     }
 }
