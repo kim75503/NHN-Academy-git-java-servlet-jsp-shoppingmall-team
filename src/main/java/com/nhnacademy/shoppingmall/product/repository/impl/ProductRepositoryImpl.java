@@ -115,7 +115,7 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     @Override
     public List<Product> findAll(int offset, int size) {
-        String sql = "select product_id, product_name, product_price, product_stock, thumb_image, thumb_image_tyep, detail_image, detail_image_type " +
+        String sql = "select product_id, product_name, product_price, product_stock, thumb_image, thumb_image_type, detail_image, detail_image_type " +
                 "from Products order by product_id desc limit ?, ?";
         Connection connection = DataSourceUtils.getConnection(datasource);
 

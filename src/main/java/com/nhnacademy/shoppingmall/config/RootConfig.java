@@ -20,6 +20,7 @@ import org.springframework.context.annotation.FilterType;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.web.multipart.support.StandardServletMultipartResolver;
 
 @Slf4j
 @Configuration
@@ -38,7 +39,7 @@ public class RootConfig implements InitializingBean, DisposableBean {
     public DataSource dataSource(){
         BasicDataSource dataSource = new BasicDataSource();
         dataSource.setDriverClassName("com.mysql.cj.jdbc.Driver");
-        dataSource.setUrl("jdbc:mysql://10.116.64.14:13306/nhn_academy_35");
+        dataSource.setUrl("jdbc:mysql://s4.java21.net:13306/nhn_academy_35");
         dataSource.setUsername("nhn_academy_35");
         dataSource.setPassword("axMR@qTbrJmguez4");
         dataSource.setInitialSize(20);
@@ -77,6 +78,11 @@ public class RootConfig implements InitializingBean, DisposableBean {
     @Bean
     public RequestChannel requestChannel() {
         return new RequestChannel(10);
+    }
+
+    @Bean
+    public StandardServletMultipartResolver multipartResolver() {
+        return new StandardServletMultipartResolver();
     }
 
     @Override

@@ -70,8 +70,8 @@ public class AdminProductController {
                                  @RequestParam("productPrice")int productPrice,
                                  @RequestParam("productStock")int productStock,
                                  @RequestParam(value = "categoryIds", required = false) List<Integer> categoryIds,
-                                 @RequestParam("thumbImageFile")Part thumbImageFile,
-                                 @RequestParam("detailImageFile")Part detailImageFile) {
+                                 @RequestParam(value = "thumbImageFile", required = false) MultipartFile thumbImageFile,
+                                 @RequestParam(value = "detailImageFile",required = false) MultipartFile detailImageFile) {
         try {
             ImageData thumbImageData = ProductFile.toBase64ImageData(thumbImageFile);
             ImageData detailImageData = ProductFile.toBase64ImageData(detailImageFile);
@@ -97,7 +97,6 @@ public class AdminProductController {
                     detailImage,
                     detailImageType
             );
-
             productService.saveProduct(product, categoryIds);
 
             return "redirect:/admin/product/list.do";
@@ -125,8 +124,8 @@ public class AdminProductController {
                                @RequestParam("existingThumbImageType")String existingThumbImageType,
                                @RequestParam("existingDetailImage")String existingDetailImage,
                                @RequestParam("existingDetailImageType")String existingDetailImageType,
-                               @RequestParam("thumbImageFile")Part thumbImageFile,
-                               @RequestParam("detailImageFile")Part detailImageFile,
+                               @RequestParam(value = "thumbImageFile", required = false)MultipartFile thumbImageFile,
+                               @RequestParam(value = "detailImageFile",required = false)MultipartFile detailImageFile,
                                @RequestParam(value = "categoryIds", required = false) List<Integer> categoryIds) {
         try {
 

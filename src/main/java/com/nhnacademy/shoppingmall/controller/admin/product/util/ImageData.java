@@ -5,10 +5,13 @@ import lombok.*;
 
 @Getter
 @Setter
-@Builder
-@AllArgsConstructor
-@NoArgsConstructor
 public class ImageData {
-    private String mimeType;
-    private String base64Data;
+    private final String base64Data;
+    private final String mimeType;
+
+    public ImageData(String base64Data, String mimeType) {
+        this.base64Data = base64Data;
+        this.mimeType = mimeType;
+    }
+
 }
