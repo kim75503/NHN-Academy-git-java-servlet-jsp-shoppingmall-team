@@ -8,12 +8,16 @@ import com.nhnacademy.shoppingmall.product.service.ProductService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.Part;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,16 +31,14 @@ public class AdminProductController {
     private final CategoryService categoryService;
 
     @PostMapping("/deleteAction.do")
-    public String deleteAction(HttpServletRequest req, HttpServletResponse resp) {
-        int productId = Integer.parseInt(req.getParameter("productId"));
+    public String deleteAction(@RequestParam("productId")int productId) {
         productService.deleteProduct(productId);
         return "redirect:/admin/product/list.do";
     }
 
     @GetMapping("/list.do")
-    public String list(HttpServletRequest req, HttpServletResponse resp) {
+    public String list(Model model, @RequestParam("page") String pageParam) {
         int page = 1;
-        String pageParam = req.getParameter("page");
 
         if (pageParam != null && !pageParam.isBlank()) {
             page = Integer.parseInt(pageParam);
@@ -53,41 +55,37 @@ public class AdminProductController {
             totalPage = 1;
         }
 
-        req.setAttribute("productPage", productPage);
-        req.setAttribute("currentPage", page);
-        req.setAttribute("totalPage", totalPage);
+        model.addAttribute("productPage", productPage);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPage", totalPage);
 
         return "/admin/product/product_list";
     }
 
     @GetMapping("/register.do")
-    public String register(HttpServletRequest req, HttpServletResponse resp) {
-        req.setAttribute("categories", categoryService.getCategories());
+    public String register(Model model) {
+        model.addAttribute("categories", categoryService.getCategories());
         return "/admin/product/product_register";
     }
 
     @PostMapping("/admin/product/registerAction.do")
-    public String registerAction(HttpServletRequest req, HttpServletResponse resp) {
+    public String registerAction(HttpSession session,
+                                 @RequestParam("productName")String productName,
+                                 @RequestParam("productPrice")int productPrice,
+                                 @RequestParam("productStock")int productStock,
+                                 @RequestParam(value = "categoryIds", required = false) List<Integer> categoryIds,
+                                 @RequestParam("thumbImageFile")Part thumbImageFile,
+                                 @RequestParam("detailImageFile")Part detailImageFile) {
         try {
-            String productName = req.getParameter("productName");
-            int productPrice = Integer.parseInt(req.getParameter("productPrice"));
-            int productStock = Integer.parseInt(req.getParameter("productStock"));
+            String uploadDir = session.getServletContext().getRealPath("resources/uploads");
 
-            Part thumbPart = req.getPart("thumbImageFile");
-            Part detailPart = req.getPart("detailImageFile");
+            String thumbImage = ProductFile.saveFile(thumbImageFile, uploadDir);
+            String detailImage = ProductFile.saveFile(detailImageFile, uploadDir);
 
-            String uploadDir = req.getServletContext().getRealPath("resources/uploads");
-
-            String thumbImage = ProductFile.saveFile(thumbPart, uploadDir);
-            String detailImage = ProductFile.saveFile(detailPart, uploadDir);
-
-            String[] categoryValues = req.getParameterValues("categoryIds");
-            List<Integer> categoryIds = new ArrayList<>();
-            if (categoryValues != null) {
-                for (String value : categoryValues) {
-                    categoryIds.add(Integer.parseInt(value));
-                }
+            if (categoryIds == null) {
+                categoryIds = new ArrayList<>();
             }
+
 
             Product product = new Product(
                     0,
@@ -107,31 +105,27 @@ public class AdminProductController {
     }
 
     @GetMapping("/update.do")
-    public String update(HttpServletRequest req, HttpServletResponse resp) {
-        int productId = Integer.parseInt(req.getParameter("productId"));
-
-        req.setAttribute("product", productService.getProduct(productId));
-        req.setAttribute("categories", categoryService.getCategories());
-        req.setAttribute("selectedCategoryIds", productService.getCategoryIdsByProductId(productId));
+    public String update(Model model, @RequestParam("productId")int productId) {
+        model.addAttribute("product", productService.getProduct(productId));
+        model.addAttribute("categories", categoryService.getCategories());
+        model.addAttribute("selectedCategoryIds", productService.getCategoryIdsByProductId(productId));
 
         return "/admin/product/product_update";
     }
 
     @PostMapping("/updateAction.do")
-    public String updateAction(HttpServletRequest req, HttpServletResponse resp) {
+    public String updateAction(HttpSession session,
+                               @RequestParam("productId")int productId,
+                               @RequestParam("productName")String productName,
+                               @RequestParam("productPrice")int productPrice,
+                               @RequestParam("productStock")int productStock,
+                               @RequestParam("existingThumbImage")String existingThumbImage,
+                               @RequestParam("existingDetailImage")String existingDetailImage,
+                               @RequestParam("thumbImageFile")Part thumbPart,
+                               @RequestParam("detailImageFile")Part detailPart,
+                               @RequestParam(value = "categoryIds", required = false) List<Integer> categoryIds) {
         try {
-            int productId = Integer.parseInt(req.getParameter("productId"));
-            String productName = req.getParameter("productName");
-            int productPrice = Integer.parseInt(req.getParameter("productPrice"));
-            int productStock = Integer.parseInt(req.getParameter("productStock"));
-
-            String existingThumbImage = req.getParameter("existingThumbImage");
-            String existingDetailImage = req.getParameter("existingDetailImage");
-
-            Part thumbPart = req.getPart("thumbImageFile");
-            Part detailPart = req.getPart("detailImageFile");
-
-            String uploadDir = req.getServletContext().getRealPath("/resources/uploads");
+            String uploadDir = session.getServletContext().getRealPath("/resources/uploads");
 
             String thumbImage = ProductFile.saveFile(thumbPart, uploadDir);
             String detailImage = ProductFile.saveFile(detailPart, uploadDir);
@@ -143,12 +137,9 @@ public class AdminProductController {
                 detailImage = existingDetailImage;
             }
 
-            String[] categoryValues = req.getParameterValues("categoryIds");
-            List<Integer> categoryIds = new ArrayList<>();
-            if (categoryValues != null) {
-                for (String value : categoryValues) {
-                    categoryIds.add(Integer.parseInt(value));
-                }
+
+            if (categoryIds == null) {
+                categoryIds = new ArrayList<>();
             }
 
             Product product = new Product(
