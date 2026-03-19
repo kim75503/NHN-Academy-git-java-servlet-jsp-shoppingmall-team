@@ -31,6 +31,8 @@ public class CartRepositoryImpl implements CartRepository {
             psmt.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("장바구니 생성 중 오류 발생", e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
     }
 
@@ -50,6 +52,8 @@ public class CartRepositoryImpl implements CartRepository {
             psmt.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("장바구니 아이템 추가/업데이트 중 오류 발생", e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
     }
 
@@ -78,6 +82,8 @@ public class CartRepositoryImpl implements CartRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException("장바구니 내역 조회 중 오류 발생", e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
         return items;
     }
@@ -95,6 +101,8 @@ public class CartRepositoryImpl implements CartRepository {
             psmt.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("장바구니 아이템 삭제 중 오류 발생", e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
     }
 
@@ -110,6 +118,8 @@ public class CartRepositoryImpl implements CartRepository {
             psmt.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("장바구니 전체 비우기 중 오류 발생", e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
     }
 
@@ -128,6 +138,8 @@ public class CartRepositoryImpl implements CartRepository {
             psmt.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("장바구니 수량 변경 중 오류 발생", e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
     }
 }

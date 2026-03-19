@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AdminOrderController {
     private final OrderService orderService;
+    private final RequestChannel requestChannel;
     private static final int DEFAULT_PAGE_SIZE = 10;
 
 
@@ -43,7 +44,6 @@ public class AdminOrderController {
                                @RequestParam("orderId") Long orderId,
                                @RequestParam("newStatus") OrderStatus newStatus) {
 
-        RequestChannel requestChannel = (RequestChannel) servletContext.getAttribute("requestChannel");
         orderService.updateOrderStatus(orderId, newStatus, requestChannel);
 
         return "redirect:/admin/order/list.do";

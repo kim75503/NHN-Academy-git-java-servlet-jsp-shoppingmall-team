@@ -32,6 +32,8 @@ public class OrderDetailRepositoryImpl implements OrderDetailRepository {
             return psmt.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
     }
 
@@ -51,6 +53,8 @@ public class OrderDetailRepositoryImpl implements OrderDetailRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
         return orderDetails;
     }

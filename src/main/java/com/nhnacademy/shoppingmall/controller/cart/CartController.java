@@ -4,43 +4,43 @@ import com.nhnacademy.shoppingmall.cart.domain.Cart;
 import com.nhnacademy.shoppingmall.cart.domain.CartItem;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.service.ProductService;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-
-import java.io.IOException;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/cart")
 public class CartController {
 
-    private final ProductService productService ;
+    private final ProductService productService;
+
+    @GetMapping("/view.do")
+    public String view(HttpSession session, Model model) {
+        Cart cart = getOrCreateCart(session);
+
+        model.addAttribute("cartItems", cart.getCartItems());
+        model.addAttribute("totalPrice", cart.getTotalPrice());
+
+        return "shop/cart/view";
+    }
 
     @PostMapping("/add.do")
-    public String add(HttpServletRequest req, HttpServletResponse resp) {
-        int productId = Integer.parseInt(req.getParameter("product_id"));
-        int quantity = Integer.parseInt(req.getParameter("quantity"));
+    public String add(@RequestParam("product_id") int productId,
+                      @RequestParam("quantity") int quantity,
+                      HttpSession session) {
 
-        HttpSession session = req.getSession();
-        Cart cart = (Cart) session.getAttribute("cart");
-        if (cart == null) {
-            cart = new Cart();
-            session.setAttribute("cart", cart);
-        }
+        Cart cart = getOrCreateCart(session);
 
         if (cart.exists(productId)) {
             CartItem item = cart.getItem(productId);
-
-            if(item != null) {
-                int newQuantity = item.getQuantity() + quantity;
-                cart.updateQuantity(productId, newQuantity);
+            if (item != null) {
+                cart.updateQuantity(productId, item.getQuantity() + quantity);
             }
         } else {
             Product product = productService.getProduct(productId);
@@ -51,51 +51,28 @@ public class CartController {
     }
 
     @GetMapping("/clear.do")
-    public String clear(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        HttpSession session = req.getSession(false);
-
-        if(session != null) {
-            Cart cart = (Cart)session.getAttribute("cart");
-
-            if(cart != null) {
-                cart.clear();
-            }
+    public String clear(HttpSession session) {
+        Cart cart = (Cart) session.getAttribute("cart");
+        if (cart != null) {
+            cart.clear();
         }
         return "redirect:/cart/view.do";
     }
 
     @GetMapping("/delete.do")
-    public String delete(HttpServletRequest req, HttpServletResponse resp) {
-        String productIdStr = req.getParameter("product_id");
-
-        if (productIdStr != null) {
-            int productId = Integer.parseInt(productIdStr);
-
-            HttpSession session = req.getSession(false);
-            if (session != null) {
-                Cart cart = (Cart) session.getAttribute("cart");
-
-                if (cart != null) {
-                    cart.removeItem(productId);
-                }
-            }
+    public String delete(@RequestParam("product_id") int productId, HttpSession session) {
+        Cart cart = (Cart) session.getAttribute("cart");
+        if (cart != null) {
+            cart.removeItem(productId);
         }
-
         return "redirect:/cart/view.do";
     }
 
-    @GetMapping("/cart/update.do")
-    public String update(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String productIdStr = req.getParameter("product_id");
-        String action = req.getParameter("action");
+    @GetMapping("/update.do")
+    public String update(@RequestParam("product_id") int productId,
+                         @RequestParam("action") String action,
+                         HttpSession session) {
 
-        if (productIdStr == null || action == null) {
-            return "redirect:/cart/view.do";
-        }
-
-        int productId = Integer.parseInt(productIdStr);
-
-        HttpSession session = req.getSession();
         Cart cart = (Cart) session.getAttribute("cart");
 
         if (cart != null && cart.exists(productId)) {
@@ -103,9 +80,7 @@ public class CartController {
 
             if ("increase".equals(action)) {
                 cart.updateQuantity(productId, item.getQuantity() + 1);
-            }
-            else if ("decrease".equals(action)) {
-
+            } else if ("decrease".equals(action)) {
                 if (item.getQuantity() > 1) {
                     cart.updateQuantity(productId, item.getQuantity() - 1);
                 } else {
@@ -117,18 +92,12 @@ public class CartController {
         return "redirect:/cart/view.do";
     }
 
-    @GetMapping("/view.do")
-    public String view(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        HttpSession session = req.getSession();
+    private Cart getOrCreateCart(HttpSession session) {
         Cart cart = (Cart) session.getAttribute("cart");
-        if(cart == null) {
+        if (cart == null) {
             cart = new Cart();
             session.setAttribute("cart", cart);
         }
-
-        req.setAttribute("cartItems", cart.getCartItems());
-        req.setAttribute("totalPrice", cart.getTotalPrice());
-
-        return "shop/cart/view";
+        return cart;
     }
 }

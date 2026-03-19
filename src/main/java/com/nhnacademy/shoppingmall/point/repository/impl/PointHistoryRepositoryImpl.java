@@ -31,6 +31,8 @@ public class PointHistoryRepositoryImpl implements PointHistoryRepository {
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("포인트 이력 저장 중 오류 발생", e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
     }
 
@@ -77,6 +79,8 @@ public class PointHistoryRepositoryImpl implements PointHistoryRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException("포인트 내역 카운트 조회 실패", e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
         
         return new Page<>(content, totalCount);

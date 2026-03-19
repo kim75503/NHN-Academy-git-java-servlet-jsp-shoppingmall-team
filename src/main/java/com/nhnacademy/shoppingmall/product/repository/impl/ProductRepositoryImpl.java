@@ -37,6 +37,8 @@ public class ProductRepositoryImpl implements ProductRepository {
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
     }
 
@@ -56,6 +58,8 @@ public class ProductRepositoryImpl implements ProductRepository {
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
     }
 
@@ -69,6 +73,8 @@ public class ProductRepositoryImpl implements ProductRepository {
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
     }
 
@@ -94,6 +100,8 @@ public class ProductRepositoryImpl implements ProductRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
 
         return Optional.empty();
@@ -125,6 +133,8 @@ public class ProductRepositoryImpl implements ProductRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
 
         return products;
@@ -142,6 +152,8 @@ public class ProductRepositoryImpl implements ProductRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
 
         return 0;
@@ -168,6 +180,8 @@ public class ProductRepositoryImpl implements ProductRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
 
         throw new RuntimeException("product id 생성 실패");
@@ -189,6 +203,8 @@ public class ProductRepositoryImpl implements ProductRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
     }
 
@@ -226,6 +242,8 @@ public class ProductRepositoryImpl implements ProductRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException("상품 목록 조회 중 오류 발생: " + e.getMessage(), e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
 
         return products;
@@ -269,6 +287,8 @@ public class ProductRepositoryImpl implements ProductRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
 
         return products;
@@ -299,6 +319,8 @@ public class ProductRepositoryImpl implements ProductRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
 
         return 0;
@@ -334,6 +356,8 @@ public class ProductRepositoryImpl implements ProductRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
 
         return products;
@@ -357,6 +381,8 @@ public class ProductRepositoryImpl implements ProductRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
 
         return 0;
@@ -402,6 +428,8 @@ public class ProductRepositoryImpl implements ProductRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
 
         return products;
@@ -435,6 +463,8 @@ public class ProductRepositoryImpl implements ProductRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
 
         return 0;
@@ -470,6 +500,8 @@ public class ProductRepositoryImpl implements ProductRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
 
         return products;

@@ -22,7 +22,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.transaction.PlatformTransactionManager;
 
 @Slf4j
-@Configuration // Configuration 어노테이션 추가 권장
+@Configuration
 @ComponentScan(
         basePackageClasses = { RootBase.class },
         excludeFilters = @ComponentScan.Filter(
@@ -41,10 +41,10 @@ public class RootConfig implements InitializingBean, DisposableBean {
         dataSource.setUrl("jdbc:mysql://10.116.64.14:13306/nhn_academy_35");
         dataSource.setUsername("nhn_academy_35");
         dataSource.setPassword("axMR@qTbrJmguez4");
-        dataSource.setInitialSize(5);
-        dataSource.setMaxTotal(5);
-        dataSource.setMaxIdle(5);
-        dataSource.setMinIdle(5);
+        dataSource.setInitialSize(20);
+        dataSource.setMaxTotal(20);
+        dataSource.setMaxIdle(20);
+        dataSource.setMinIdle(20);
         dataSource.setValidationQuery("select 1");
         dataSource.setTestOnBorrow(true);
         dataSource.setTestOnReturn(true);
