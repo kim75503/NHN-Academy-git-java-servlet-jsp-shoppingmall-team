@@ -14,13 +14,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
-@RequestMapping("/mypage/address.do")
+@RequestMapping("/mypage/address")
 @RequiredArgsConstructor
 public class UserAddressController {
 
     private final UserAddressService addressService;
 
-    @GetMapping(".do")
+    @GetMapping("/list.do")
     public String list(HttpSession session, Model model) {
         User user = (User) session.getAttribute("user");
         if (user == null) {
@@ -46,7 +46,7 @@ public class UserAddressController {
             addressService.registerAddress(addr);
         }
 
-        return "redirect:/mypage/address.do";
+        return "redirect:/mypage/address/list.do";
     }
 
     @PostMapping("/updateAction.do")
@@ -64,7 +64,7 @@ public class UserAddressController {
             addressService.modifyAddress(addr);
         }
 
-        return "redirect:/mypage/address.do";
+        return "redirect:/mypage/address/list.do";
     }
 
     @PostMapping("/deleteAction.do")
@@ -76,6 +76,6 @@ public class UserAddressController {
             addressService.removeAddress(addressId);
         }
 
-        return "redirect:/mypage/address.do";
+        return "redirect:/mypage/address/list.do";
     }
 }

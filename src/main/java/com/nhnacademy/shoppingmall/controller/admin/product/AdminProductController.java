@@ -37,12 +37,7 @@ public class AdminProductController {
     }
 
     @GetMapping("/list.do")
-    public String list(Model model, @RequestParam("page") String pageParam) {
-        int page = 1;
-
-        if (pageParam != null && !pageParam.isBlank()) {
-            page = Integer.parseInt(pageParam);
-        }
+    public String list(Model model, @RequestParam(value = "page", defaultValue = "1") int page) {
 
         int size = 10;
 
