@@ -68,7 +68,7 @@ public class AdminProductController {
         return "/admin/product/product_register";
     }
 
-    @PostMapping("/admin/product/registerAction.do")
+    @PostMapping("/registerAction.do")
     public String registerAction(HttpSession session,
                                  @RequestParam("productName")String productName,
                                  @RequestParam("productPrice")int productPrice,
