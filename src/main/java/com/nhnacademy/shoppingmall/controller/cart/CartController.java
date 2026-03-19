@@ -1,3 +1,5 @@
+package com.nhnacademy.shoppingmall.controller.cart;
+
 import com.nhnacademy.shoppingmall.cart.domain.Cart;
 import com.nhnacademy.shoppingmall.cart.domain.CartItem;
 import com.nhnacademy.shoppingmall.product.domain.Product;
