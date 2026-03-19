@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import java.io.IOException;
 
 @Controller
 @RequiredArgsConstructor
@@ -31,11 +32,16 @@ public class CartController {
     }
 
     @PostMapping("/add.do")
-    public String add(@RequestParam("product_id") int productId,
-                      @RequestParam("quantity") int quantity,
-                      HttpSession session) {
+    public String add(HttpSession session,
+                @RequestParam("product_id") int productId,
+                      @RequestParam("quantity") int quantity) {
 
-        Cart cart = getOrCreateCart(session);
+
+        Cart cart = (Cart) session.getAttribute("cart");
+        if (cart == null) {
+            cart = new Cart();
+            session.setAttribute("cart", cart);
+        }
 
         if (cart.exists(productId)) {
             CartItem item = cart.getItem(productId);
@@ -51,27 +57,37 @@ public class CartController {
     }
 
     @GetMapping("/clear.do")
-    public String clear(HttpSession session) {
-        Cart cart = (Cart) session.getAttribute("cart");
-        if (cart != null) {
-            cart.clear();
+    public String clear(HttpSession session){
+        if(session != null) {
+            Cart cart = (Cart)session.getAttribute("cart");
+
+            if(cart != null) {
+                cart.clear();
+            }
         }
         return "redirect:/cart/view.do";
     }
 
     @GetMapping("/delete.do")
-    public String delete(@RequestParam("product_id") int productId, HttpSession session) {
-        Cart cart = (Cart) session.getAttribute("cart");
-        if (cart != null) {
-            cart.removeItem(productId);
-        }
+    public String delete(HttpSession session,
+            @RequestParam("product_id") int productId) {
+
+            if (session != null) {
+                Cart cart = (Cart) session.getAttribute("cart");
+
+                if (cart != null) {
+                    cart.removeItem(productId);
+                }
+            }
+
         return "redirect:/cart/view.do";
     }
 
     @GetMapping("/update.do")
-    public String update(@RequestParam("product_id") int productId,
-                         @RequestParam("action") String action,
-                         HttpSession session) {
+    public String update(HttpSession session,
+                         @RequestParam("product_id") int productId,
+                         @RequestParam("action") String action) throws ServletException, IOException {
+
 
         Cart cart = (Cart) session.getAttribute("cart");
 
@@ -92,12 +108,19 @@ public class CartController {
         return "redirect:/cart/view.do";
     }
 
-    private Cart getOrCreateCart(HttpSession session) {
+      
+    @GetMapping("/view.do")
+    public String view(HttpSession session, Model model) throws ServletException, IOException {
+
         Cart cart = (Cart) session.getAttribute("cart");
         if (cart == null) {
             cart = new Cart();
             session.setAttribute("cart", cart);
         }
-        return cart;
+
+        model.addAttribute("cartItems", cart.getCartItems());
+        model.addAttribute("totalPrice", cart.getTotalPrice());
+
+        return "shop/cart/view";
     }
 }

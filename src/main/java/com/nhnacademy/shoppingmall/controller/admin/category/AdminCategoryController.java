@@ -7,9 +7,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequestMapping("/admin/category")
@@ -19,16 +21,14 @@ public class AdminCategoryController {
     private final CategoryService categoryService;
 
     @PostMapping("/deleteAction.do")
-    public String deleteAction(HttpServletRequest req, HttpServletResponse resp) {
-        int categoryId = Integer.parseInt(req.getParameter("categoryId"));
+    public String deleteAction(@RequestParam("categoryId")int categoryId) {
         categoryService.deleteCategory(categoryId);
         return "redirect:/admin/category/list.do";
     }
 
     @GetMapping("/list.do")
-    public String list(HttpServletRequest req, HttpServletResponse resp) {
+    public String list(Model model, @RequestParam("page")String pageParam) {
         int page = 1;
-        String pageParam = req.getParameter("page");
 
         if (pageParam != null && !pageParam.isBlank()) {
             page = Integer.parseInt(pageParam);
@@ -45,23 +45,21 @@ public class AdminCategoryController {
             totalPage = 1;
         }
 
-        req.setAttribute("categoryPage", categoryPage);
-        req.setAttribute("currentPage", page);
-        req.setAttribute("totalPage", totalPage);
+        model.addAttribute("categoryPage", categoryPage);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPage", totalPage);
 
         return "/admin/category/category_list";
     }
 
     @GetMapping( "/register.do")
-    public String register(HttpServletRequest req, HttpServletResponse resp) {
+    public String register() {
         return "/admin/category/category_register";
     }
 
     @PostMapping("/registerAction.do")
-    public String registerAction(HttpServletRequest req, HttpServletResponse resp) {
-        String categoryName = req.getParameter("categoryName");
-        int sortOrder = Integer.parseInt(req.getParameter("sortOrder"));
-
+    public String registerAction(@RequestParam("categoryName")String categoryName,
+                                 @RequestParam("sortOrder")int sortOrder) {
         Category category = new Category(0, categoryName, sortOrder);
         categoryService.saveCategory(category);
 
@@ -69,18 +67,15 @@ public class AdminCategoryController {
     }
 
     @GetMapping("/update.do")
-    public String update(HttpServletRequest req, HttpServletResponse resp) {
-        int categoryId = Integer.parseInt(req.getParameter("categoryId"));
-        req.setAttribute("category", categoryService.getCategory(categoryId));
+    public String update(Model model,@RequestParam("categoryId")int categoryId) {
+        model.addAttribute("category", categoryService.getCategory(categoryId));
         return "/admin/category/category_update";
     }
 
     @PostMapping( "/updateAction.do")
-    public String updateAction(HttpServletRequest req, HttpServletResponse resp) {
-        int categoryId = Integer.parseInt(req.getParameter("categoryId"));
-        String categoryName = req.getParameter("categoryName");
-        int sortOrder = Integer.parseInt(req.getParameter("sortOrder"));
-
+    public String updateAction(@RequestParam("categoryId")int categoryId,
+                               @RequestParam("categoryName")String categoryName,
+                               @RequestParam("sortOrder")int sortOrder) {
         Category category = new Category(categoryId, categoryName, sortOrder);
         categoryService.updateCategory(category);
 
