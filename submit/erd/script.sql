@@ -32,8 +32,10 @@ CREATE TABLE Products (
                           product_name  VARCHAR(200) NOT NULL,
                           product_price INT NOT NULL,
                           product_stock INT NOT NULL,
-                          thumb_image   VARCHAR(500) NULL,
-                          detail_image  VARCHAR(500) NULL
+                          thumb_image   LONGTEXT NOT NULL,
+                          detail_image  LONGTEXT NOT NULL,
+                          thumb_image_type  VARCHAR(100) NOT NULL,
+                          detail_image_type VARCHAR(100) NOT NULL
 );
 
 -- 상품-카테고리 매핑 테이블

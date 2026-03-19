@@ -24,7 +24,7 @@
                                  style="height: 225px; overflow: hidden;">
                                 <c:choose>
                                     <c:when test="${not empty product.thumbImage}">
-                                        <img src="${pageContext.request.contextPath}/resources/uploads/${product.thumbImage}"
+                                        <img src="data:${product.thumbImageType};base64,${product.thumbImage}"
                                              alt="${product.productName}"
                                              class="card-img-top"
                                              style="height: 100%; width: 100%; object-fit: cover;">

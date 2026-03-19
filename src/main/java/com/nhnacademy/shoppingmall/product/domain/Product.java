@@ -21,15 +21,19 @@ public class Product {
     private final int productStock;
 
     private final String thumbImage;
+    private final String thumbImageType;
     private final String detailImage;
+    private final String detailImageType;
 
     public Product(int productId, String productName, int productPrice, int productStock,
-                   String thumbImage, String detailImage) {
+                   String thumbImage, String thumbImageType, String detailImage, String detailImageType) {
         this.productId = productId;
         this.productName = productName;
         this.productPrice = productPrice;
         this.productStock = productStock;
         this.thumbImage = thumbImage;
+        this.thumbImageType = thumbImageType;
         this.detailImage = detailImage;
+        this.detailImageType =detailImageType;
     }
 }
