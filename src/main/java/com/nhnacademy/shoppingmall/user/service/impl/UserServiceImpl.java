@@ -15,6 +15,7 @@ import com.nhnacademy.shoppingmall.user.repository.UserRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,17 +28,18 @@ public class UserServiceImpl implements UserService {
 
     @Transactional(readOnly = true)
     @Override
-    public User getUser(String userId){
-        //todo#4-1 회원조회
+    public User getUser(String userId) {
+        validateUserId(userId);
         return userRepository.findById(userId).orElse(null);
-
     }
 
     @Transactional
     @Override
     public void saveUser(User user, RequestChannel requestChannel) {
-        //todo#4-2 회원등록
-        if(userRepository.countByUserId(user.getUserId())> 0){
+        validateUser(user);
+        validateRequestChannel(requestChannel);
+
+        if (userRepository.countByUserId(user.getUserId()) > 0) {
             throw new UserAlreadyExistsException("이미 존재하는 아이디 입니다.");
         }
         userRepository.save(user);
@@ -47,8 +49,9 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public void updateUser(User user) {
-        //todo#4-3 회원수정
-        if(userRepository.countByUserId(user.getUserId()) == 0){
+        validateUser(user);
+
+        if (userRepository.countByUserId(user.getUserId()) == 0) {
             throw new UserNotFoundException("존재하지 않은 아이디 입니다.");
         }
         userRepository.update(user);
@@ -57,8 +60,9 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public void deleteUser(String userId) {
-        //todo#4-4 회원삭제
-        if(userRepository.countByUserId(userId) == 0){
+        validateUserId(userId);
+
+        if (userRepository.countByUserId(userId) == 0) {
             throw new UserNotFoundException("존재하지 않은 아이디 입니다.");
         }
         userRepository.deleteByUserId(userId);
@@ -67,18 +71,24 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public User doLogin(String userId, String userPassword, Cart guestCart, RequestChannel requestChannel) {
-        //todo#4-5 로그인 구현, userId, userPassword로 일치하는 회원 조회
+        validateUserId(userId);
+        if (userPassword == null || userPassword.isBlank()) {
+            throw new IllegalArgumentException("비밀번호는 필수입니다.");
+        }
+        validateRequestChannel(requestChannel);
+
         User user = userRepository.findByUserIdAndUserPassword(userId, userPassword)
                 .orElseThrow(() -> new UserNotFoundException("아이디 또는 비밀번호가 올바르지 않습니다."));
 
         LocalDate today = LocalDate.now();
-        LocalDate lastLoginDate = (user.getLatestLoginAt() != null) ? user.getLatestLoginAt().toLocalDate() : LocalDate.MIN;
+        LocalDate lastLoginDate = (user.getLatestLoginAt() != null)
+                ? user.getLatestLoginAt().toLocalDate() : LocalDate.MIN;
 
-        if(today.isAfter(lastLoginDate)) {
+        if (today.isAfter(lastLoginDate)) {
             user.setFirstLoginToday(true);
         }
-        publisher.publish(new LoginSuccessEvent(user, guestCart, requestChannel));
 
+        publisher.publish(new LoginSuccessEvent(user, guestCart, requestChannel));
         userRepository.updateLatestLoginAtByUserId(userId, LocalDateTime.now());
         return user;
     }
@@ -86,14 +96,18 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void doLogout(User user, Cart sessionCart, RequestChannel requestChannel) {
-        if (user != null) {
-            publisher.publish(new LogoutSuccessEvent(user, sessionCart, requestChannel));
+        if (user == null) {
+            throw new IllegalArgumentException("로그아웃할 사용자가 없습니다.");
         }
+        validateRequestChannel(requestChannel);
+        publisher.publish(new LogoutSuccessEvent(user, sessionCart, requestChannel));
     }
 
     @Transactional(readOnly = true)
     @Override
     public Page<User> getAllUsers(int page, int pageSize) {
+        if (page < 1) throw new IllegalArgumentException("페이지는 1 이상이어야 합니다.");
+        if (pageSize < 1) throw new IllegalArgumentException("페이지 크기는 1 이상이어야 합니다.");
         return userRepository.findAll(page, pageSize);
     }
 
@@ -103,4 +117,28 @@ public class UserServiceImpl implements UserService {
         return userRepository.countByAllUser();
     }
 
+    private void validateUserId(String userId) {
+        if (userId == null || userId.isBlank()) {
+            throw new IllegalArgumentException("사용자 ID는 필수입니다.");
+        }
+    }
+
+    private void validateUser(User user) {
+        if (Objects.isNull(user)) {
+            throw new IllegalArgumentException("사용자 정보는 필수입니다.");
+        }
+        validateUserId(user.getUserId());
+        if (user.getUserName() == null || user.getUserName().isBlank()) {
+            throw new IllegalArgumentException("사용자 이름은 필수입니다.");
+        }
+        if (user.getUserPassword() == null || user.getUserPassword().isBlank()) {
+            throw new IllegalArgumentException("비밀번호는 필수입니다.");
+        }
+    }
+
+    private void validateRequestChannel(RequestChannel requestChannel) {
+        if (Objects.isNull(requestChannel)) {
+            throw new IllegalArgumentException("RequestChannel은 필수입니다.");
+        }
+    }
 }

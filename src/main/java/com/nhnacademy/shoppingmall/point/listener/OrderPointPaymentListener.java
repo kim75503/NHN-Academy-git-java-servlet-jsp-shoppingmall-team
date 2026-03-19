@@ -9,6 +9,7 @@ import com.nhnacademy.shoppingmall.point.service.PointService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -17,6 +18,12 @@ public class OrderPointPaymentListener implements OrderEventListener {
     private final PointService pointService;
 
     @Override
+    public int getOrder() {
+        return 2;
+    }
+
+    @Override
+    @Transactional
     public void handle(OrderEvent event) {
         Order order = event.getOrder();
 

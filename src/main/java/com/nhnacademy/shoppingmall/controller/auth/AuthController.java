@@ -1,6 +1,7 @@
 package com.nhnacademy.shoppingmall.controller.auth;
 
 import com.nhnacademy.shoppingmall.cart.domain.Cart;
+import com.nhnacademy.shoppingmall.cart.domain.CartItem;
 import com.nhnacademy.shoppingmall.cart.service.CartService;
 import com.nhnacademy.shoppingmall.thread.channel.RequestChannel;
 import com.nhnacademy.shoppingmall.user.domain.User;
@@ -47,6 +48,16 @@ public class AuthController {
             session.setMaxInactiveInterval(60 * 60);
 
             Cart dbCart = cartService.getCartByUserId(user.getUserId());
+            if (guestCart != null) {
+                for (CartItem guestItem : guestCart.getCartItems()) {
+                    if (dbCart.exists(guestItem.getProductId())) {
+                        CartItem dbItem = dbCart.getItem(guestItem.getProductId());
+                        dbCart.updateQuantity(guestItem.getProductId(), dbItem.getQuantity() + guestItem.getQuantity());
+                    } else {
+                        dbCart.addItem(guestItem);
+                    }
+                }
+            }
             session.setAttribute("cart", dbCart);
             return "redirect:/index.do";
 
@@ -58,7 +69,7 @@ public class AuthController {
     }
 
     @PostMapping("/logoutAction.do")
-    public String logout(HttpSession session) { // ServletContext 제거
+    public String logout(HttpSession session) {
         User user = (User) session.getAttribute("user");
         Cart cart = (Cart) session.getAttribute("cart");
 

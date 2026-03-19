@@ -19,6 +19,11 @@ public class OrderPointRewardListener implements OrderEventListener {
     private final PointService pointService;
 
     @Override
+    public int getOrder() {
+        return 3;
+    }
+
+    @Override
     public void handle(OrderEvent event) {
         Order order = event.getOrder();
         RequestChannel channel = event.getRequestChannel();

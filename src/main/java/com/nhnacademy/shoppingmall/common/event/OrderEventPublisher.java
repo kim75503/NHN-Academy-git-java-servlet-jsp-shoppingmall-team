@@ -1,6 +1,7 @@
 package com.nhnacademy.shoppingmall.common.event;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class OrderEventPublisher {
@@ -11,8 +12,8 @@ public class OrderEventPublisher {
     }
 
     public void publish(OrderEvent event) {
-        for (OrderEventListener listener : listeners) {
-            listener.handle(event);
-        }
+        listeners.stream()
+                .sorted(Comparator.comparingInt(OrderEventListener::getOrder))
+                .forEach(listener -> listener.handle(event));
     }
 }
