@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class AdminUserController {
     private final UserService userService;
-    @GetMapping("/list.dp")
+    @GetMapping("/list.do")
     public String userList(Model model, @RequestParam("page") Integer page) {
         int pageSize = 10;
 
@@ -32,7 +32,7 @@ public class AdminUserController {
 
 
     }
-    @GetMapping("/modifty.do")
+    @GetMapping("/modify.do")
     public String userModifyForm(Model model, @RequestParam("user_id") String id ) {
         User user = userService.getUser(id);
         model.addAttribute("targetUser", user);

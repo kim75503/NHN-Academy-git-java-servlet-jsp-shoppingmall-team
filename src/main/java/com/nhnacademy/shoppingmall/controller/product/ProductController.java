@@ -6,14 +6,18 @@ import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.service.ProductService;
 import com.nhnacademy.shoppingmall.productcategory.service.ProductCategoryService;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedList;
+import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
@@ -25,49 +29,33 @@ public class ProductController {
     private final ProductCategoryService productCategoryService;
 
     @GetMapping("/list.do")
-    public String list(HttpServletRequest req, HttpServletResponse resp) {
-        int page = 1;
-        String pageParam = req.getParameter("page");
-        if (pageParam != null && !pageParam.isBlank()) {
-            page = Integer.parseInt(pageParam);
+    public String list(Model model,
+                       @RequestParam(value = "page", required = false, defaultValue = "1") int page,
+                       @RequestParam(value = "categoryId", required = false) List<Integer> categoryIds,
+                       @RequestParam(value = "keyword", required = false) String keyword) {
+
+        if (categoryIds == null) {
+            categoryIds = new ArrayList<>();
         }
 
-        List<Integer> categoryIds = new ArrayList<>();
-        String[] categoryParams = req.getParameterValues("categoryId");
-
-        if(categoryParams != null){
-            for(String categoryIdParam : categoryParams){
-                if(categoryIdParam != null && !categoryIdParam.isBlank()){
-                    categoryIds.add(Integer.parseInt(categoryIdParam));
-                }
+        if (keyword != null) {
+            keyword = keyword.trim();
+            if (keyword.isEmpty()) {
+                keyword = null;
             }
         }
 
         int size = 9;
 
-        String[] categoryIdParams = req.getParameterValues("categoryId");
-        List<String> selectedCategoryIds = new ArrayList<>();
-
-        if (categoryIdParams != null) {
-            selectedCategoryIds = Arrays.asList(categoryIdParams);
-        }
-
-        String keyword = req.getParameter("keyword");
-        if(keyword != null){
-            keyword = keyword.trim();
-            if(keyword.isEmpty()){
-                keyword = null;
-            }
-        }
-
         Category recommendedCategory = null;
         List<Product> recommendedProducts = Collections.emptyList();
 
-        if(keyword != null && !keyword.isBlank()){
+        if (keyword != null && !keyword.isBlank()) {
             recommendedCategory = categoryService.getTopPriorityCategoryByKeyword(keyword);
 
-            if(recommendedCategory != null){
-                recommendedProducts = productService.getTopProductsByCategoryId(recommendedCategory.getCategoryId(), 4);
+            if (recommendedCategory != null) {
+                recommendedProducts =
+                        productService.getTopProductsByCategoryId(recommendedCategory.getCategoryId(), 4);
             }
         }
 
@@ -78,31 +66,32 @@ public class ProductController {
             totalPage = 1;
         }
 
-        req.setAttribute("productPage", productPage);
-        req.setAttribute("currentPage", page);
-        req.setAttribute("totalPage", totalPage);
-        req.setAttribute("selectedCategoryId", categoryIds);
-        req.setAttribute("categories", categoryService.getCategories());
-        req.setAttribute("selectedCategoryIds", selectedCategoryIds);
-        req.setAttribute("keyword", keyword);
-        req.setAttribute("recommendedCategory", recommendedCategory);
-        req.setAttribute("recommendedProducts", recommendedProducts);
+        List<String> selectedCategoryIds = categoryIds.stream()
+                .map(String::valueOf)
+                .toList();
+
+        model.addAttribute("productPage", productPage);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPage", totalPage);
+        model.addAttribute("selectedCategoryId", categoryIds);
+        model.addAttribute("categories", categoryService.getCategories());
+        model.addAttribute("selectedCategoryIds", selectedCategoryIds);
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("recommendedCategory", recommendedCategory);
+        model.addAttribute("recommendedProducts", recommendedProducts);
 
         return "shop/product/product_list";
     }
 
     @GetMapping("/view.do")
-    public String view(HttpServletRequest req, HttpServletResponse resp) {
-        String productIdParam = req.getParameter("productId");
+    public String view(Model model,
+                       HttpSession session,
+                       @RequestParam(value = "productId", required = false) Integer productId,
+                       @RequestParam(value = "categoryId", required = false) String[] selectedCategoryIds,
+                       @RequestParam(value = "page", required = false) String page,
+                       @RequestParam(value = "keyword", required = false) String keyword) {
 
-        if (productIdParam == null || productIdParam.isBlank()) {
-            return "redirect:/index.do";
-        }
-
-        int productId;
-        try {
-            productId = Integer.parseInt(productIdParam);
-        } catch (NumberFormatException e) {
+        if (productId == null) {
             return "redirect:/index.do";
         }
 
@@ -110,30 +99,27 @@ public class ProductController {
         if (product == null) {
             return "redirect:/index.do";
         }
+
         List<Category> categories = productCategoryService.getCategoriesByProductId(productId);
 
-        updateRecentProducts(req, product);
+        updateRecentProducts(session, product);
 
-        String[] selectedCategoryIds = req.getParameterValues("categoryId");
-        String page = req.getParameter("page");
-        String keyword = req.getParameter("keyword");
-
-        req.setAttribute("product", product);
-        req.setAttribute("categories", categories);
-        req.setAttribute("selectedCategoryIds", selectedCategoryIds);
-        req.setAttribute("currentPageFromList", page);
-        req.setAttribute("keyword", keyword);
+        model.addAttribute("product", product);
+        model.addAttribute("categories", categories);
+        model.addAttribute("selectedCategoryIds", selectedCategoryIds);
+        model.addAttribute("currentPageFromList", page);
+        model.addAttribute("keyword", keyword);
 
         return "shop/product/product_view";
     }
 
     @SuppressWarnings("unchecked")
-    private void updateRecentProducts(HttpServletRequest req, Product product) {
+    private void updateRecentProducts(HttpSession session, Product product) {
         List<Product> recentProducts =
-                (List<Product>) req.getSession().getAttribute("recentProducts");
+                (List<Product>) session.getAttribute("recentProducts");
 
         if (recentProducts == null) {
-            recentProducts = new java.util.LinkedList<>();
+            recentProducts = new LinkedList<>();
         }
 
         recentProducts.removeIf(p -> p.getProductId() == product.getProductId());
@@ -143,6 +129,6 @@ public class ProductController {
             recentProducts.remove(recentProducts.size() - 1);
         }
 
-        req.getSession().setAttribute("recentProducts", recentProducts);
+        session.setAttribute("recentProducts", recentProducts);
     }
 }
