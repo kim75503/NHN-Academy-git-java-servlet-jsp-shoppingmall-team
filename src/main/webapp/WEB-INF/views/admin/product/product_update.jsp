@@ -20,7 +20,9 @@
 
                         <input type="hidden" name="productId" value="${product.productId}">
                         <input type="hidden" name="existingThumbImage" value="${product.thumbImage}">
+                        <input type="hidden" name="existingThumbImageType" value="${product.thumbImageType}">
                         <input type="hidden" name="existingDetailImage" value="${product.detailImage}">
+                        <input type="hidden" name="existingDetailImageType" value="${product.detailImageType}">
 
                         <div class="mb-3">
                             <label for="productName" class="form-label">상품명</label>
@@ -89,7 +91,7 @@
                             <c:if test="${not empty product.thumbImage}">
                                 <div class="mt-2">
                                     <small class="text-muted d-block mb-2">현재 썸네일</small>
-                                    <img src="${pageContext.request.contextPath}/resources/uploads/${product.thumbImage}"
+                                    <img src="data:${product.thumbImageType};base64,${product.thumbImage}"
                                          alt="thumb"
                                          style="width:120px; height:120px; object-fit:cover;"
                                          class="rounded border">
@@ -107,7 +109,7 @@
                             <c:if test="${not empty product.detailImage}">
                                 <div class="mt-2">
                                     <small class="text-muted d-block mb-2">현재 상세 이미지</small>
-                                    <img src="${pageContext.request.contextPath}/resources/uploads/${product.detailImage}"
+                                    <img src="data:${product.detailImageType};base64,${product.detailImage}"
                                          alt="detail"
                                          style="width:120px; height:120px; object-fit:cover;"
                                          class="rounded border">

@@ -54,14 +54,16 @@
                          style="width:90px; height:90px; overflow:hidden;">
                       <c:choose>
                         <c:when test="${not empty product.thumbImage}">
-                          <img src="${pageContext.request.contextPath}/resources/uploads/${product.thumbImage}"
+                          <img src="data:${product.thumbImageType};base64,${product.thumbImage}"
                                alt="${product.productName}"
-                               style="max-width:100%; max-height:100%; object-fit:cover;">
+                               class="img-fluid"
+                               style="height: 100%; width: 100%; object-fit: cover;">
                         </c:when>
                         <c:otherwise>
                           <img src="${pageContext.request.contextPath}/resources/no-image.png"
                                alt="no-image"
-                               style="max-width:100%; max-height:100%; object-fit:contain; padding:8px;">
+                               class="img-fluid"
+                               style="max-height: 100%; object-fit: contain; padding: 20px;">
                         </c:otherwise>
                       </c:choose>
                     </div>

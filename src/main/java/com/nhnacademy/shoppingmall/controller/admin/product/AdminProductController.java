@@ -2,6 +2,7 @@ package com.nhnacademy.shoppingmall.controller.admin.product;
 
 import com.nhnacademy.shoppingmall.category.service.CategoryService;
 import com.nhnacademy.shoppingmall.common.page.Page;
+import com.nhnacademy.shoppingmall.controller.admin.product.util.ImageData;
 import com.nhnacademy.shoppingmall.controller.admin.product.util.ProductFile;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.service.ProductService;
@@ -72,10 +73,14 @@ public class AdminProductController {
                                  @RequestParam("thumbImageFile")Part thumbImageFile,
                                  @RequestParam("detailImageFile")Part detailImageFile) {
         try {
-            String uploadDir = session.getServletContext().getRealPath("resources/uploads");
+            ImageData thumbImageData = ProductFile.toBase64ImageData(thumbImageFile);
+            ImageData detailImageData = ProductFile.toBase64ImageData(detailImageFile);
 
-            String thumbImage = ProductFile.saveFile(thumbImageFile, uploadDir);
-            String detailImage = ProductFile.saveFile(detailImageFile, uploadDir);
+            String thumbImage = thumbImageData != null ? thumbImageData.getBase64Data() : null;
+            String thumbImageType = thumbImageData != null ? thumbImageData.getMimeType() : null;
+
+            String detailImage = detailImageData != null ? detailImageData.getBase64Data() : null;
+            String detailImageType = detailImageData != null ? detailImageData.getMimeType() : null;
 
             if (categoryIds == null) {
                 categoryIds = new ArrayList<>();
@@ -88,7 +93,9 @@ public class AdminProductController {
                     productPrice,
                     productStock,
                     thumbImage,
-                    detailImage
+                    thumbImageType,
+                    detailImage,
+                    detailImageType
             );
 
             productService.saveProduct(product, categoryIds);
@@ -115,15 +122,22 @@ public class AdminProductController {
                                @RequestParam("productPrice")int productPrice,
                                @RequestParam("productStock")int productStock,
                                @RequestParam("existingThumbImage")String existingThumbImage,
+                               @RequestParam("existingThumbImageType")String existingThumbImageType,
                                @RequestParam("existingDetailImage")String existingDetailImage,
-                               @RequestParam("thumbImageFile")Part thumbPart,
-                               @RequestParam("detailImageFile")Part detailPart,
+                               @RequestParam("existingDetailImageType")String existingDetailImageType,
+                               @RequestParam("thumbImageFile")Part thumbImageFile,
+                               @RequestParam("detailImageFile")Part detailImageFile,
                                @RequestParam(value = "categoryIds", required = false) List<Integer> categoryIds) {
         try {
-            String uploadDir = session.getServletContext().getRealPath("/resources/uploads");
 
-            String thumbImage = ProductFile.saveFile(thumbPart, uploadDir);
-            String detailImage = ProductFile.saveFile(detailPart, uploadDir);
+            ImageData thumbImageData = ProductFile.toBase64ImageData(thumbImageFile);
+            ImageData detailImageData = ProductFile.toBase64ImageData(detailImageFile);
+
+            String thumbImage = thumbImageData != null ? thumbImageData.getBase64Data() : existingThumbImage;
+            String thumbImageType = thumbImageData != null ? thumbImageData.getMimeType() : existingThumbImageType;
+
+            String detailImage = detailImageData != null ? detailImageData.getBase64Data() : existingDetailImage;
+            String detailImageType = detailImageData != null ? detailImageData.getMimeType() : existingDetailImageType;
 
             if (thumbImage == null) {
                 thumbImage = existingThumbImage;
@@ -143,7 +157,9 @@ public class AdminProductController {
                     productPrice,
                     productStock,
                     thumbImage,
-                    detailImage
+                    thumbImageType,
+                    detailImage,
+                    detailImageType
             );
 
             productService.updateProduct(product, categoryIds);

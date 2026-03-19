@@ -24,7 +24,7 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     @Override
     public int save(Product product) {
-        String sql = "insert into Products(product_name, product_price, product_stock, thumb_image, detail_image) values (?, ?, ?, ?, ?)";
+        String sql = "insert into Products(product_name, product_price, product_stock, thumb_image, thumb_image_type, detail_image, detail_image_type) values (?, ?, ?, ?, ?, ?, ?)";
         Connection connection = DataSourceUtils.getConnection(datasource);
 
         try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -32,7 +32,9 @@ public class ProductRepositoryImpl implements ProductRepository {
             ps.setInt(2, product.getProductPrice());
             ps.setInt(3, product.getProductStock());
             ps.setString(4, product.getThumbImage());
-            ps.setString(5, product.getDetailImage());
+            ps.setString(5,product.getThumbImageType());
+            ps.setString(6, product.getDetailImage());
+            ps.setString(7,product.getDetailImageType());
 
             return ps.executeUpdate();
         } catch (SQLException e) {
@@ -44,7 +46,7 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     @Override
     public int update(Product product) {
-        String sql = "update Products set product_name = ?, product_price = ?, product_stock = ?, thumb_image = ?, detail_image = ? where product_id = ?";
+        String sql = "update Products set product_name = ?, product_price = ?, product_stock = ?, thumb_image = ?, thumb_image_type = ?,detail_image = ?, detail_image_type = ? where product_id = ?";
         Connection connection = DataSourceUtils.getConnection(datasource);
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -52,8 +54,10 @@ public class ProductRepositoryImpl implements ProductRepository {
             ps.setInt(2, product.getProductPrice());
             ps.setInt(3, product.getProductStock());
             ps.setString(4, product.getThumbImage());
-            ps.setString(5, product.getDetailImage());
-            ps.setInt(6, product.getProductId());
+            ps.setString(5, product.getThumbImageType());
+            ps.setString(6, product.getDetailImage());
+            ps.setString(7, product.getDetailImageType());
+            ps.setInt(8, product.getProductId());
 
             return ps.executeUpdate();
         } catch (SQLException e) {
@@ -80,7 +84,7 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     @Override
     public Optional<Product> findById(int productId) {
-        String sql = "select product_id, product_name, product_price, product_stock, thumb_image, detail_image from Products where product_id = ?";
+        String sql = "select product_id, product_name, product_price, product_stock, thumb_image, thumb_image_type, detail_image, detail_image_type from Products where product_id = ?";
         Connection connection = DataSourceUtils.getConnection(datasource);
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -94,7 +98,9 @@ public class ProductRepositoryImpl implements ProductRepository {
                             rs.getInt("product_price"),
                             rs.getInt("product_stock"),
                             rs.getString("thumb_image"),
-                            rs.getString("detail_image")
+                            rs.getString("thumb_image_type"),
+                            rs.getString("detail_image"),
+                            rs.getString("detail_image_type")
                     ));
                 }
             }
@@ -109,7 +115,7 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     @Override
     public List<Product> findAll(int offset, int size) {
-        String sql = "select product_id, product_name, product_price, product_stock, thumb_image, detail_image " +
+        String sql = "select product_id, product_name, product_price, product_stock, thumb_image, thumb_image_tyep, detail_image, detail_image_type " +
                 "from Products order by product_id desc limit ?, ?";
         Connection connection = DataSourceUtils.getConnection(datasource);
 
@@ -127,7 +133,9 @@ public class ProductRepositoryImpl implements ProductRepository {
                             rs.getInt("product_price"),
                             rs.getInt("product_stock"),
                             rs.getString("thumb_image"),
-                            rs.getString("detail_image")
+                            rs.getString("thumb_image_type"),
+                            rs.getString("detail_image"),
+                            rs.getString("detail_image_type")
                     ));
                 }
             }
@@ -161,7 +169,7 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     @Override
     public int saveAndGetId(Product product) {
-        String sql = "insert into Products(product_name, product_price, product_stock, thumb_image, detail_image) values (?, ?, ?, ?, ?)";
+        String sql = "insert into Products(product_name, product_price, product_stock, thumb_image, thumb_image_type, detail_image, detail_image_type) values (?, ?, ?, ?, ?, ?, ?)";
         Connection connection = DataSourceUtils.getConnection(datasource);
 
         try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -169,8 +177,9 @@ public class ProductRepositoryImpl implements ProductRepository {
             ps.setInt(2, product.getProductPrice());
             ps.setInt(3, product.getProductStock());
             ps.setString(4, product.getThumbImage());
-            ps.setString(5, product.getDetailImage());
-
+            ps.setString(5,product.getThumbImageType());
+            ps.setString(6, product.getDetailImage());
+            ps.setString(7,product.getDetailImageType());
             ps.executeUpdate();
 
             try (ResultSet rs = ps.getGeneratedKeys()) {
@@ -236,7 +245,9 @@ public class ProductRepositoryImpl implements ProductRepository {
                             rs.getInt("product_price"),
                             rs.getInt("product_stock"),
                             rs.getString("thumb_image"),
-                            rs.getString("detail_image")
+                            rs.getString("thumb_image_type"),
+                            rs.getString("detail_image"),
+                            rs.getString("detail_image_type")
                     ));
                 }
             }
@@ -253,7 +264,7 @@ public class ProductRepositoryImpl implements ProductRepository {
     public List<Product> findAllByCategoryIds(List<Integer> categoryIds, int offset, int size) {
         String placeholders = String.join(",", Collections.nCopies(categoryIds.size(), "?"));
 
-        String sql = "select distinct p.product_id, p.product_name, p.product_price, p.product_stock, p.thumb_image, p.detail_image " +
+        String sql = "select distinct p.product_id, p.product_name, p.product_price, p.product_stock, p.thumb_image, p.thumb_image_type,p.detail_image, p.detail_image_type " +
                 "from Products p " +
                 "join Product_Category pc on p.product_id = pc.product_id " +
                 "where pc.category_id in (" + placeholders + ") " +
@@ -281,7 +292,9 @@ public class ProductRepositoryImpl implements ProductRepository {
                             rs.getInt("product_price"),
                             rs.getInt("product_stock"),
                             rs.getString("thumb_image"),
-                            rs.getString("detail_image")
+                            rs.getString("thumb_image_type"),
+                            rs.getString("detail_image"),
+                            rs.getString("detail_image_type")
                     ));
                 }
             }
@@ -328,7 +341,7 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     @Override
     public List<Product> findAllByKeyword(String keyword, int offset, int size) {
-        String sql = "select product_id, product_name, product_price, product_stock, thumb_image, detail_image " +
+        String sql = "select product_id, product_name, product_price, product_stock, thumb_image, thumb_image_type, detail_image, detail_image_type " +
                 "from Products " +
                 "where product_name like ? " +
                 "order by product_id desc " +
@@ -350,7 +363,9 @@ public class ProductRepositoryImpl implements ProductRepository {
                             rs.getInt("product_price"),
                             rs.getInt("product_stock"),
                             rs.getString("thumb_image"),
-                            rs.getString("detail_image")
+                            rs.getString("thumb_image_type"),
+                            rs.getString("detail_image"),
+                            rs.getString("detail_image_type")
                     ));
                 }
             }
@@ -392,7 +407,7 @@ public class ProductRepositoryImpl implements ProductRepository {
     public List<Product> findAllByCategoryIdsAndKeyword(List<Integer> categoryIds, String keyword, int offset, int size) {
         String placeholders = String.join(",", Collections.nCopies(categoryIds.size(), "?"));
 
-        String sql = "select distinct p.product_id, p.product_name, p.product_price, p.product_stock, p.thumb_image, p.detail_image " +
+        String sql = "select distinct p.product_id, p.product_name, p.product_price, p.product_stock, p.thumb_image,p.thumb_image_type, p.detail_image, p.detail_image_type " +
                 "from Products p " +
                 "join Product_Category pc on p.product_id = pc.product_id " +
                 "where pc.category_id in (" + placeholders + ") " +
@@ -422,7 +437,9 @@ public class ProductRepositoryImpl implements ProductRepository {
                             rs.getInt("product_price"),
                             rs.getInt("product_stock"),
                             rs.getString("thumb_image"),
-                            rs.getString("detail_image")
+                            rs.getString("thumb_image_type"),
+                            rs.getString("detail_image"),
+                            rs.getString("detail_image_type")
                     ));
                 }
             }
@@ -472,7 +489,7 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     @Override
     public List<Product> findTopByCategoryId(int categoryId, int limit) {
-        String sql = "select distinct p.product_id, p.product_name, p.product_price, p.product_stock, p.thumb_image, p.detail_image " +
+        String sql = "select distinct p.product_id, p.product_name, p.product_price, p.product_stock, p.thumb_image,p.thumb_image_type, p.detail_image, p.detail_image_type " +
                 "from Products p " +
                 "join Product_Category pc on p.product_id = pc.product_id " +
                 "where pc.category_id = ? " +
@@ -494,7 +511,9 @@ public class ProductRepositoryImpl implements ProductRepository {
                             rs.getInt("product_price"),
                             rs.getInt("product_stock"),
                             rs.getString("thumb_image"),
-                            rs.getString("detail_image")
+                            rs.getString("thumb_image_type"),
+                            rs.getString("detail_image"),
+                            rs.getString("detail_image_type")
                     ));
                 }
             }
