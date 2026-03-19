@@ -37,6 +37,8 @@ public class ProductCategoryRepositoryImpl implements ProductCategoryRepository 
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
     }
 
@@ -50,6 +52,8 @@ public class ProductCategoryRepositoryImpl implements ProductCategoryRepository 
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
     }
 
@@ -69,6 +73,8 @@ public class ProductCategoryRepositoryImpl implements ProductCategoryRepository 
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
 
         return categoryIds;
@@ -89,6 +95,8 @@ public class ProductCategoryRepositoryImpl implements ProductCategoryRepository 
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
 
         return 0;
@@ -119,6 +127,8 @@ public class ProductCategoryRepositoryImpl implements ProductCategoryRepository 
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, datasource);
         }
 
         return categories;

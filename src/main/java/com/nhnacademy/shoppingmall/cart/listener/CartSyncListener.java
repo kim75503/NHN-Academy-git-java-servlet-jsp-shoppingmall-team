@@ -6,13 +6,16 @@ import com.nhnacademy.shoppingmall.common.event.LoginSuccessEvent;
 import com.nhnacademy.shoppingmall.common.event.LogoutSuccessEvent;
 import com.nhnacademy.shoppingmall.common.event.UserEvent;
 import com.nhnacademy.shoppingmall.common.event.UserEventListener;
+import com.nhnacademy.shoppingmall.thread.request.impl.CartMergeRequest;
 import com.nhnacademy.shoppingmall.thread.request.impl.CartSyncRequest;
 import com.nhnacademy.shoppingmall.user.domain.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 @Slf4j
 @RequiredArgsConstructor
+@Component
 public class CartSyncListener implements UserEventListener {
     private final CartService cartService;
 
@@ -53,7 +56,7 @@ public class CartSyncListener implements UserEventListener {
 
         if (user != null && cart != null && !cart.isEmpty()) {
             try {
-                CartSyncRequest mergeRequest = new CartSyncRequest(
+                CartMergeRequest mergeRequest = new CartMergeRequest(
                         user.getUserId(),
                         cart.getCartItems(),
                         cartService

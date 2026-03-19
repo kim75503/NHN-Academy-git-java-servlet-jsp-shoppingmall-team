@@ -32,6 +32,8 @@ public class CategoryRepositoryImpl implements CategoryRepository {
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
 
@@ -47,6 +49,8 @@ public class CategoryRepositoryImpl implements CategoryRepository {
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
 
@@ -60,6 +64,8 @@ public class CategoryRepositoryImpl implements CategoryRepository {
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
 
@@ -82,6 +88,8 @@ public class CategoryRepositoryImpl implements CategoryRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return Optional.empty();
@@ -106,6 +114,8 @@ public class CategoryRepositoryImpl implements CategoryRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return categories;
@@ -136,6 +146,8 @@ public class CategoryRepositoryImpl implements CategoryRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return categories;
@@ -155,6 +167,8 @@ public class CategoryRepositoryImpl implements CategoryRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return 0;
@@ -184,6 +198,8 @@ public class CategoryRepositoryImpl implements CategoryRepository {
             }
         }catch (SQLException e){
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return null;

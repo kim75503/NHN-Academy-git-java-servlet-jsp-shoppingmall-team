@@ -36,6 +36,8 @@ public class OrderController {
     private final OrderService orderService;
     private final ProductService productService;
     private final UserAddressRepository addressRepository;
+    private final RequestChannel requestChannel;
+
 
     @GetMapping("/order/form.do")
     public String orderForm(HttpSession session, Model model,
@@ -70,7 +72,7 @@ public class OrderController {
      * 주문 실행 (결제 처리)
      */
     @PostMapping("/orderAction.do")
-    public String orderAction(HttpSession session, ServletContext servletContext,
+    public String orderAction(HttpSession session,
                               @RequestParam("checkoutItems") Integer[] selectedIds) {
         
         User user = (User) session.getAttribute("user");
@@ -96,7 +98,6 @@ public class OrderController {
             return d;
         }).collect(Collectors.toList());
 
-        RequestChannel requestChannel = (RequestChannel) servletContext.getAttribute("requestChannel");
         orderService.placeOrder(order, details, requestChannel);
 
         selectedIdList.forEach(cart::removeItem);
@@ -153,8 +154,7 @@ public class OrderController {
      * 주문 취소 처리
      */
     @PostMapping("/order/cancelAction.do")
-    public String cancelOrder(@RequestParam("orderId") Long orderId, ServletContext servletContext) {
-        RequestChannel requestChannel = (RequestChannel) servletContext.getAttribute("requestChannel");
+    public String cancelOrder(@RequestParam("orderId") Long orderId) {
         orderService.cancelOrder(orderId, requestChannel);
         return "redirect:/mypage/order-list.do";
     }

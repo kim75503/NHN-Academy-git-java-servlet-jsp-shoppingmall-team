@@ -54,7 +54,10 @@ public class UserRepositoryImpl implements UserRepository {
         }catch (SQLException e){
                 throw new RuntimeException(e);}
         } catch (SQLException e) {
-            throw new RuntimeException(e);}
+            throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
+        }
         return Optional.empty();
     }
 
@@ -84,6 +87,8 @@ public class UserRepositoryImpl implements UserRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
         return Optional.empty();
     }
@@ -114,6 +119,8 @@ public class UserRepositoryImpl implements UserRepository {
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
     }
 
@@ -132,6 +139,8 @@ public class UserRepositoryImpl implements UserRepository {
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
 
     }
@@ -157,6 +166,8 @@ public class UserRepositoryImpl implements UserRepository {
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
     }
 
@@ -171,6 +182,8 @@ public class UserRepositoryImpl implements UserRepository {
             return ps.executeUpdate();
         }catch (SQLException e){
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
     }
 
@@ -187,6 +200,8 @@ public class UserRepositoryImpl implements UserRepository {
             }
         }catch (SQLException e ){
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
     }
 
@@ -203,6 +218,8 @@ public class UserRepositoryImpl implements UserRepository {
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
     }
 
@@ -249,6 +266,8 @@ public class UserRepositoryImpl implements UserRepository {
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
         return new Page<>(userList, totalCount);
     }
@@ -268,6 +287,8 @@ public class UserRepositoryImpl implements UserRepository {
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
         return totalCount;
     }

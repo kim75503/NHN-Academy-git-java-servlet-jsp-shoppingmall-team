@@ -37,6 +37,8 @@ public class UserAddressRepositoryImpl implements UserAddressRepository {
             return result;
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
     }
 
@@ -54,6 +56,8 @@ public class UserAddressRepositoryImpl implements UserAddressRepository {
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
     }
 
@@ -68,6 +72,8 @@ public class UserAddressRepositoryImpl implements UserAddressRepository {
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
     }
 
@@ -92,6 +98,8 @@ public class UserAddressRepositoryImpl implements UserAddressRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
         return addressList;
     }
@@ -117,6 +125,8 @@ public class UserAddressRepositoryImpl implements UserAddressRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
         return Optional.empty();
     }

@@ -6,6 +6,7 @@ import com.nhnacademy.shoppingmall.point.service.PointService;
 import com.nhnacademy.shoppingmall.user.domain.User;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,11 +15,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @RequestMapping("/mypage")
 @RequiredArgsConstructor
+@Controller
 public class PointHistoryController{
     private final PointService pointService;
 
     @GetMapping("/point-history.do")
-    public String execute(Model model, HttpSession session, @RequestParam("page") Integer page) {
+    public String execute(Model model, HttpSession session, @RequestParam(name = "page", defaultValue = "1") int page) {
         User user = (User) session.getAttribute("user");
 
         int pageSize = 10;

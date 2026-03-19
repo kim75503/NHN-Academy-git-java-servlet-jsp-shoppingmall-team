@@ -47,6 +47,8 @@ public class OrderRepositoryImpl implements OrderRepository {
             return result;
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
     }
 
@@ -66,6 +68,8 @@ public class OrderRepositoryImpl implements OrderRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
         return Optional.empty();
     }
@@ -106,6 +110,8 @@ public class OrderRepositoryImpl implements OrderRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
         return new Page<>(orders, totalCount);
     }
@@ -155,6 +161,8 @@ public class OrderRepositoryImpl implements OrderRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
 
         return new Page<>(content, total);
@@ -173,6 +181,8 @@ public class OrderRepositoryImpl implements OrderRepository {
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
     }
 
@@ -213,6 +223,8 @@ public class OrderRepositoryImpl implements OrderRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException("상품 정보 조회 중 오류 발생", e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
 
         return checkoutItems;
@@ -233,6 +245,8 @@ public class OrderRepositoryImpl implements OrderRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
         return Optional.empty();
     }
@@ -247,6 +261,8 @@ public class OrderRepositoryImpl implements OrderRepository {
             if (rs.next()) return rs.getInt(1);
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
         return 0;
     }
@@ -261,6 +277,8 @@ public class OrderRepositoryImpl implements OrderRepository {
             if (rs.next()) return rs.getLong(1);
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
         return 0L;
     }
@@ -286,6 +304,8 @@ public class OrderRepositoryImpl implements OrderRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
         return orders;
     }

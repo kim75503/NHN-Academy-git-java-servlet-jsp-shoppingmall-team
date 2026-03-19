@@ -48,7 +48,6 @@ public class AuthController {
 
             Cart dbCart = cartService.getCartByUserId(user.getUserId());
             session.setAttribute("cart", dbCart);
-
             return "redirect:/index.do";
 
         } catch (UserNotFoundException e) {
