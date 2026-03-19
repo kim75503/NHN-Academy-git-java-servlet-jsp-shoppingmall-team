@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class AdminUserController {
     private final UserService userService;
-    @GetMapping("/list.dp")
+    @GetMapping("/list.do")
     public String userList(Model model, @RequestParam("page") Integer page) {
         int pageSize = 10;
 
