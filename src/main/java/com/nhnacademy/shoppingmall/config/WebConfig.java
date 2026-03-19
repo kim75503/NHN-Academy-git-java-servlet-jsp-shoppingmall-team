@@ -3,9 +3,11 @@ package com.nhnacademy.shoppingmall.config;
 
 import com.nhnacademy.shoppingmall.common.interceptor.LayoutInterceptor;
 import com.nhnacademy.shoppingmall.controller.ControllerBase;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.multipart.support.StandardServletMultipartResolver;
 import org.springframework.web.servlet.config.annotation.DefaultServletHandlerConfigurer;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -53,4 +55,6 @@ public class WebConfig implements WebMvcConfigurer {
         // 서블릿 컨테이너(Tomcat)의 디폴트 서블릿으로 넘깁니다.
         configurer.enable();
     }
+
+
 }

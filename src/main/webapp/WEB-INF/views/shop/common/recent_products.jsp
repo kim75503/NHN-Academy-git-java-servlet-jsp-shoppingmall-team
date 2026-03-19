@@ -20,7 +20,7 @@
               <div class="recent-thumb">
                 <c:choose>
                   <c:when test="${not empty recentProduct.thumbImage}">
-                    <img src="${pageContext.request.contextPath}/resources/uploads/${recentProduct.thumbImage}"
+                    <img src="data:${recentProduct.thumbImageType};base64,${recentProduct.thumbImage}"
                          alt="${recentProduct.productName}">
                   </c:when>
                   <c:otherwise>

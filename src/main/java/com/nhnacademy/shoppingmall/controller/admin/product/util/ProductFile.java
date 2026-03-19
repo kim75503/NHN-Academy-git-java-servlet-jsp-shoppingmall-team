@@ -1,33 +1,22 @@
 package com.nhnacademy.shoppingmall.controller.admin.product.util;
 
 import jakarta.servlet.http.Part;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.IOException;
-import java.util.UUID;
+import java.io.InputStream;
+import java.util.Base64;
 
 public class ProductFile {
-    public static String saveFile(Part part, String uploadDir) throws IOException {
-        if (part == null || part.getSize() == 0) {
+
+    public static ImageData toBase64ImageData(MultipartFile file) throws IOException {
+        if (file == null || file.isEmpty()) {
             return null;
         }
 
-        String submittedFileName = part.getSubmittedFileName();
-        if (submittedFileName == null || submittedFileName.isBlank()) {
-            return null;
-        }
+        String mimeType = file.getContentType();
+        String base64Data = Base64.getEncoder().encodeToString(file.getBytes());
 
-        int dotIndex = submittedFileName.lastIndexOf(".");
-        String ext = (dotIndex == -1) ? "" : submittedFileName.substring(dotIndex).toLowerCase();
-
-        String savedFileName = UUID.randomUUID().toString().replace("-", "") + ext;
-
-        File dir = new File(uploadDir);
-        if (!dir.exists()) {
-            dir.mkdirs();
-        }
-
-        part.write(uploadDir + File.separator + savedFileName);
-        return savedFileName;
+        return new ImageData(base64Data, mimeType);
     }
 }

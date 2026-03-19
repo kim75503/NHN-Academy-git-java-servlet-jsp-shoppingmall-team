@@ -20,16 +20,22 @@
                      style="min-height: 480px; overflow: hidden;">
                     <c:choose>
                         <c:when test="${not empty product.detailImage}">
-                            <img src="${pageContext.request.contextPath}/resources/uploads/${product.detailImage}"
-                                 alt="${product.productName}" class="img-fluid" style="max-height: 100%; object-fit: contain;">
+                            <img src="data:${product.detailImageType};base64,${product.detailImage}"
+                                 alt="${product.productName}"
+                                 class="img-fluid"
+                                 style="max-height: 100%; object-fit: contain;">
                         </c:when>
                         <c:when test="${not empty product.thumbImage}">
-                            <img src="${pageContext.request.contextPath}/resources/uploads/${product.thumbImage}"
-                                 alt="${product.productName}" class="img-fluid" style="max-height: 100%; object-fit: contain;">
+                            <img src="data:${product.thumbImageType};base64,${product.thumbImage}"
+                                 alt="${product.productName}"
+                                 class="img-fluid"
+                                 style="max-height: 100%; object-fit: contain;">
                         </c:when>
                         <c:otherwise>
                             <img src="${pageContext.request.contextPath}/resources/no-image.png"
-                                 alt="no-image" class="img-fluid" style="max-height: 100%; object-fit: contain; padding: 24px;">
+                                 alt="no-image"
+                                 class="img-fluid"
+                                 style="max-height: 100%; object-fit: contain; padding: 24px;">
                         </c:otherwise>
                     </c:choose>
                 </div>

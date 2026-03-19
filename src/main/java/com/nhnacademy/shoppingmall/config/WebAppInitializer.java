@@ -1,5 +1,7 @@
 package com.nhnacademy.shoppingmall.config;
 
+import jakarta.servlet.MultipartConfigElement;
+import jakarta.servlet.ServletRegistration;
 import org.springframework.web.servlet.support.AbstractAnnotationConfigDispatcherServletInitializer;
 
 public class WebAppInitializer extends AbstractAnnotationConfigDispatcherServletInitializer {
@@ -22,5 +24,17 @@ public class WebAppInitializer extends AbstractAnnotationConfigDispatcherServlet
         return new String[] {
                 "*.do", "/"
         };
+    }
+
+    @Override
+    protected void customizeRegistration(ServletRegistration.Dynamic registration) {
+        registration.setMultipartConfig(
+                new MultipartConfigElement(
+                        null,
+                        10 * 1024 * 1024,
+                        20 * 1024 * 1024,
+                        1024 * 1024
+                )
+        );
     }
 }
