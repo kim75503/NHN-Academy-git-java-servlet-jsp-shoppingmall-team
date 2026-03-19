@@ -1,6 +1,14 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>오류 발생</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+</head>
+<body>
 <div class="container py-5 text-center" style="min-height: 500px;">
     <div class="mb-4">
         <i class="bi bi-exclamation-octagon text-danger" style="font-size: 5rem;"></i>
@@ -19,3 +27,5 @@
         <a href="${pageContext.request.contextPath}/index.do" class="btn btn-primary px-4">홈으로 이동</a>
     </div>
 </div>
+</body>
+</html>

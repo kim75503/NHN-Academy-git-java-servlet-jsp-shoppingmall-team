@@ -107,6 +107,8 @@ CREATE TABLE CartItem (
                               REFERENCES Products(product_id) ON DELETE CASCADE
 );
 
+select * from Users;
+select * from Orders where user_id = "user3";
 select * from Cart;
 select * from CartItem;
 select * from Products;
