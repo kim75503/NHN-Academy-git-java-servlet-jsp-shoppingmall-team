@@ -32,7 +32,7 @@ public class AdminUserController {
 
 
     }
-    @GetMapping("/modifty.do")
+    @GetMapping("/modify.do")
     public String userModifyForm(Model model, @RequestParam("user_id") String id ) {
         User user = userService.getUser(id);
         model.addAttribute("targetUser", user);
