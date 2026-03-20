@@ -4,6 +4,8 @@ import com.nhnacademy.shoppingmall.category.domain.Category;
 import com.nhnacademy.shoppingmall.category.service.CategoryService;
 import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.product.domain.Product;
+import com.nhnacademy.shoppingmall.product.domain.ProductDetailSection;
+import com.nhnacademy.shoppingmall.product.service.ProductDetailSectionService;
 import com.nhnacademy.shoppingmall.product.service.ProductService;
 import com.nhnacademy.shoppingmall.productcategory.service.ProductCategoryService;
 import jakarta.servlet.http.HttpSession;
@@ -27,6 +29,7 @@ public class ProductController {
     private final ProductService productService;
     private final CategoryService categoryService;
     private final ProductCategoryService productCategoryService;
+    private final ProductDetailSectionService productDetailSectionService;
 
     @GetMapping("/list.do")
     public String list(Model model,
@@ -101,11 +104,14 @@ public class ProductController {
         }
 
         List<Category> categories = productCategoryService.getCategoriesByProductId(productId);
+        List<ProductDetailSection> detailSections =
+                productDetailSectionService.getSectionsByProductId(productId);
 
         updateRecentProducts(session, product);
 
         model.addAttribute("product", product);
         model.addAttribute("categories", categories);
+        model.addAttribute("detailSections", detailSections);
         model.addAttribute("selectedCategoryIds", selectedCategoryIds);
         model.addAttribute("currentPageFromList", page);
         model.addAttribute("keyword", keyword);

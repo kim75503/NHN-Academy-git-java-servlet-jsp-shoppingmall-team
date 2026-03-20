@@ -79,15 +79,6 @@
                             </c:otherwise>
                         </c:choose>
                     </div>
-
-                    <div class="mb-4">
-                        <h2 class="h6 fw-bold">상품 안내</h2>
-                        <p class="text-muted small mb-0">
-                            이 상품은 온라인 전용 상품으로 빠른 배송이 가능합니다.<br>
-                            결제 금액의 <strong>10%가 포인트로 적립</strong>됩니다.
-                        </p>
-                    </div>
-
                     <%-- 구매 제어 영역 --%>
                     <div class="mt-auto">
                         <form id="orderForm">
@@ -133,10 +124,44 @@
                 </div>
             </div>
         </div>
+            <c:if test="${not empty detailSections}">
+                <div class="mt-5">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4 p-md-5">
+                            <h2 class="h4 fw-bold mb-4">상품 설명</h2>
+
+                            <c:forEach var="section" items="${detailSections}">
+                                <div class="mb-5">
+<%--                                    <c:if test="${not empty section.sectionName}">--%>
+<%--                                        <h3 class="h5 fw-bold mb-3">${section.sectionName}</h3>--%>
+<%--                                    </c:if>--%>
+
+                                    <c:if test="${not empty section.description}">
+                                        <p class="text-muted mb-3" style="white-space: pre-line;">
+                                                ${section.description}
+                                        </p>
+                                    </c:if>
+
+                                    <c:if test="${not empty section.descriptionImage}">
+                                        <div class="text-center">
+                                            <img src="data:${section.descriptionImageType};base64,${section.descriptionImage}"
+                                                 alt="${section.sectionName}"
+                                                 class="img-fluid rounded"
+                                                 style="max-width: 100%; height: auto;">
+                                        </div>
+                                    </c:if>
+                                </div>
+
+                                <c:if test="${not empty section and not section.equals(detailSections[detailSections.size()-1])}">
+                                    <hr>
+                                </c:if>
+                            </c:forEach>
+                        </div>
+                    </div>
+                </div>
+            </c:if>
     </div>
 </div>
-
-<jsp:include page="/WEB-INF/views/shop/common/recent_products.jsp" />
 
 <script>
     const form = document.getElementById('orderForm');

@@ -32,8 +32,8 @@ CREATE TABLE Products (
                           product_name  VARCHAR(200) NOT NULL,
                           product_price INT NOT NULL,
                           product_stock INT NOT NULL,
-                          thumb_image   LONGTEXT NOT NULL,
-                          detail_image  LONGTEXT NOT NULL,
+                          thumb_image   LONGTEXT,
+                          detail_image  LONGTEXT,
                           thumb_image_type  VARCHAR(100) NOT NULL,
                           detail_image_type VARCHAR(100) NOT NULL
 );
@@ -54,6 +54,7 @@ CREATE TABLE Orders (
                         order_status VARCHAR(50),
                         user_id      VARCHAR(50),
                         total_amount INT NOT NULL,
+
                         saved_point INT NOT NULL,
                         ordered_at   DATETIME DEFAULT NOW(),
                         FOREIGN KEY (user_id) REFERENCES Users(user_id)

@@ -6,7 +6,7 @@ import com.nhnacademy.shoppingmall.product.domain.Product;
 import java.util.List;
 
 public interface ProductService {
-    void saveProduct(Product product, List<Integer> categoryIds);
+    int saveProduct(Product product, List<Integer> categoryIds);
     void updateProduct(Product product, List<Integer> categoryIds);
     void deleteProduct(int productId);
     Product getProduct(int productId);
