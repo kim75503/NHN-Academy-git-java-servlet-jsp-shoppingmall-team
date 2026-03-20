@@ -123,8 +123,6 @@
               </div>
             </div>
 
-
-
             <div class="mb-3">
               <label for="thumbImageFile" class="form-label">썸네일 이미지</label>
               <input type="file"
