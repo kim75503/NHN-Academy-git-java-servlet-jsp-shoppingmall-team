@@ -82,17 +82,25 @@ public class OrderRepositoryImpl implements OrderRepository {
         long totalCount = 0;
 
         String sql = "select * from Orders where user_id = ?";
-        if(status != null) {
+        if (status != null) {
             sql += " and order_status = ?";
         }
         sql += " order by ordered_at desc limit ? offset ?";
 
         String countSql = "select count(*) from Orders where user_id = ?";
+        if (status != null) {
+            countSql += " and order_status = ?";
+        }
+
         try {
-            try(PreparedStatement psmt = conn.prepareStatement(sql)) {
-                psmt.setString(1, userId);
-                psmt.setInt(2, pageSize);
-                psmt.setInt(3, offset);
+            try (PreparedStatement psmt = conn.prepareStatement(sql)) {
+                int idx = 1;
+                psmt.setString(idx++, userId);
+                if (status != null) {
+                    psmt.setString(idx++, status.name());
+                }
+                psmt.setInt(idx++, pageSize);
+                psmt.setInt(idx, offset);
                 try (ResultSet rs = psmt.executeQuery()) {
                     while (rs.next()) {
                         orders.add(recordToOrder(rs));
@@ -100,17 +108,20 @@ public class OrderRepositoryImpl implements OrderRepository {
                 }
             }
             try (PreparedStatement psmt = conn.prepareStatement(countSql)) {
-                psmt.setString(1, userId);
-
-                try(ResultSet rs = psmt.executeQuery()) {
-                    if(rs.next()) {
+                int idx = 1;
+                psmt.setString(idx++, userId);
+                if (status != null) {
+                    psmt.setString(idx, status.name());
+                }
+                try (ResultSet rs = psmt.executeQuery()) {
+                    if (rs.next()) {
                         totalCount = rs.getLong(1);
                     }
                 }
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
-        }finally {
+        } finally {
             DataSourceUtils.releaseConnection(conn, dataSource);
         }
         return new Page<>(orders, totalCount);
@@ -118,15 +129,15 @@ public class OrderRepositoryImpl implements OrderRepository {
 
     @Override
     public Page<Order> findAll(OrderStatus status, int page, int size) {
-        StringBuilder sql = new StringBuilder("SELECT * FROM Orders");
+        StringBuilder sql = new StringBuilder("select * from Orders");
         if (status != null) {
-            sql.append(" WHERE order_status = ?");
+            sql.append(" where order_status = ?");
         }
-        sql.append(" ORDER BY ordered_at DESC LIMIT ? OFFSET ?");
+        sql.append(" order by ordered_at desc limit ? offset ?");
 
-        StringBuilder countSql = new StringBuilder("SELECT COUNT(*) FROM Orders");
+        StringBuilder countSql = new StringBuilder("select count(*) from Orders");
         if (status != null) {
-            countSql.append(" WHERE order_status = ?");
+            countSql.append(" where order_status = ?");
         }
 
         Connection conn = DataSourceUtils.getConnection(dataSource);

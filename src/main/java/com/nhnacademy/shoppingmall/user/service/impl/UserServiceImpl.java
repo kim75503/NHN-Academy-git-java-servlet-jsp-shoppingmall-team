@@ -7,6 +7,7 @@ import com.nhnacademy.shoppingmall.common.event.SignUpSuccessEvent;
 import com.nhnacademy.shoppingmall.common.event.UserEventPublisher;
 import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.thread.channel.RequestChannel;
+import com.nhnacademy.shoppingmall.user.domain.User.Auth;
 import com.nhnacademy.shoppingmall.user.exception.UserAlreadyExistsException;
 import com.nhnacademy.shoppingmall.user.exception.UserNotFoundException;
 import com.nhnacademy.shoppingmall.user.service.UserService;
@@ -105,10 +106,10 @@ public class UserServiceImpl implements UserService {
 
     @Transactional(readOnly = true)
     @Override
-    public Page<User> getAllUsers(int page, int pageSize) {
+    public Page<User> getAllUsers(Auth auth, String userId,  int page, int pageSize) {
         if (page < 1) throw new IllegalArgumentException("페이지는 1 이상이어야 합니다.");
         if (pageSize < 1) throw new IllegalArgumentException("페이지 크기는 1 이상이어야 합니다.");
-        return userRepository.findAll(page, pageSize);
+        return userRepository.findAll(auth, userId, page, pageSize);
     }
 
     @Transactional(readOnly = true)

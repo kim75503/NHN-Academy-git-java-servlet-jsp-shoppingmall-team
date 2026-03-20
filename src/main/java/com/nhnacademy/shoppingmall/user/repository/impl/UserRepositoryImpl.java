@@ -2,6 +2,7 @@ package com.nhnacademy.shoppingmall.user.repository.impl;
 
 import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.user.domain.User;
+import com.nhnacademy.shoppingmall.user.domain.User.Auth;
 import com.nhnacademy.shoppingmall.user.repository.UserRepository;
 import java.util.ArrayList;
 import java.util.List;
@@ -224,51 +225,78 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
-    public Page<User> findAll(int page, int pageSize) {
+    public Page<User> findAll(Auth auth, String userId, int page, int pageSize) {
         String sql = "select user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at "
-                + "from Users order by created_at desc limit ? offset ?";
+                + "from Users where 1=1";
+        if (auth != null) {
+            sql += " and user_auth = ?";
+        }
+        if (userId != null && !userId.isEmpty()) {
+            sql += " and user_id like ?";
+        }
+        sql += " order by created_at desc limit ? offset ?";
 
-        String countSql = "select count(*) from Users";
+        String countSql = "select count(*) from Users where 1=1";
+        if (auth != null) {
+            countSql += " and user_auth = ?";
+        }
+        if (userId != null && !userId.isEmpty()) {
+            countSql += " and user_id like ?";
+        }
 
         int offset = (page - 1) * pageSize;
-
         Connection conn = DataSourceUtils.getConnection(dataSource);
         List<User> userList = new ArrayList<>();
         long totalCount = 0;
 
-        try(PreparedStatement psmt = conn.prepareStatement(sql)) {
-            psmt.setInt(1, pageSize);
-            psmt.setInt(2, offset);
+        try {
+            try (PreparedStatement psmt = conn.prepareStatement(sql)) {
+                int idx = 1;
+                if (auth != null) {
+                    psmt.setString(idx++, auth.name());
+                }
+                if (userId != null && !userId.isEmpty()) {
+                    psmt.setString(idx++, "%" + userId + "%");
+                }
+                psmt.setInt(idx++, pageSize);
+                psmt.setInt(idx, offset);
 
-            try(ResultSet rs = psmt.executeQuery()) {
-                while(rs.next()) {
-                    userList.add(new User(
-                            rs.getString("user_id"),
-                            rs.getString("user_name"),
-                            rs.getString("user_password"),
-                            rs.getString("user_birth"),
-                            User.Auth.valueOf(rs.getString("user_auth")),
-                            rs.getInt("user_point"),
-                            rs.getTimestamp("created_at").toLocalDateTime(),
-                            rs.getTimestamp("latest_login_at") != null ? rs.getTimestamp("latest_login_at").toLocalDateTime() : null
-                    ));
+                try (ResultSet rs = psmt.executeQuery()) {
+                    while (rs.next()) {
+                        userList.add(new User(
+                                rs.getString("user_id"),
+                                rs.getString("user_name"),
+                                rs.getString("user_password"),
+                                rs.getString("user_birth"),
+                                User.Auth.valueOf(rs.getString("user_auth")),
+                                rs.getInt("user_point"),
+                                rs.getTimestamp("created_at").toLocalDateTime(),
+                                rs.getTimestamp("latest_login_at") != null ? rs.getTimestamp("latest_login_at").toLocalDateTime() : null
+                        ));
+                    }
+                }
+            }
+
+            try (PreparedStatement psmt = conn.prepareStatement(countSql)) {
+                int idx = 1;
+                if (auth != null) {
+                    psmt.setString(idx++, auth.name());
+                }
+                if (userId != null && !userId.isEmpty()) {
+                    psmt.setString(idx, "%" + userId + "%");
+                }
+                try (ResultSet rs = psmt.executeQuery()) {
+                    if (rs.next()) {
+                        totalCount = rs.getLong(1);
+                    }
                 }
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
-        }
-
-        try(PreparedStatement psmt = conn.prepareStatement(countSql);
-            ResultSet rs = psmt.executeQuery()) {
-            if(rs.next()) {
-                totalCount = rs.getLong(1);
-            }
-
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }finally {
+        } finally {
             DataSourceUtils.releaseConnection(conn, dataSource);
         }
+
         return new Page<>(userList, totalCount);
     }
 
