@@ -18,19 +18,25 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class AdminUserController {
     private final UserService userService;
     @GetMapping("/list.do")
-    public String userList(Model model, @RequestParam(value = "page", defaultValue = "1") int page) {
+    public String userList(Model model,
+                           @RequestParam(value = "page", defaultValue = "1") int page,
+                           @RequestParam(value = "auth", required = false) String authStr,
+                           @RequestParam(value = "userId", required = false) String userId) {
         int pageSize = 10;
 
-        Page<User> userPage = userService.getAllUsers(page, pageSize);
+        Auth auth = (authStr == null || authStr.equals("ALL")) ? null : Auth.valueOf(authStr);
+
+        Page<User> userPage = userService.getAllUsers(auth, userId, page, pageSize);
+
+        long totalPage = (userPage.getTotalCount() + pageSize - 1) / pageSize;
 
         model.addAttribute("userList", userPage.getContent());
-        model.addAttribute("totalCount", userPage.getTotalCount());
         model.addAttribute("currentPage", page);
-        model.addAttribute("totalPage", (int) Math.ceil((double) userPage.getTotalCount() / pageSize));
+        model.addAttribute("totalPage", totalPage);
+        model.addAttribute("currentAuth", authStr != null ? authStr : "ALL");
+        model.addAttribute("searchUserId", userId != null ? userId : "");
 
         return "/admin/user/user_list";
-
-
     }
     @GetMapping("/modify.do")
     public String userModifyForm(Model model, @RequestParam("user_id") String id ) {

@@ -19,7 +19,7 @@ public interface UserService {
 
     void doLogout(User user, Cart sessionCart, RequestChannel requestChannel);
 
-    Page<User> getAllUsers(int page, int pageSize);
+    Page<User> getAllUsers(User.Auth auth, String userId, int page, int pageSize);
 
     int getAllUserCount();
 
