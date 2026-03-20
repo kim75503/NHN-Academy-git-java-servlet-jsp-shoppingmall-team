@@ -2,11 +2,16 @@ package com.nhnacademy.shoppingmall.controller.admin.product;
 
 import com.nhnacademy.shoppingmall.category.service.CategoryService;
 import com.nhnacademy.shoppingmall.common.page.Page;
+import com.nhnacademy.shoppingmall.controller.admin.product.section.ProductDetailSectionFactory;
+import com.nhnacademy.shoppingmall.controller.admin.product.section.SectionForm;
 import com.nhnacademy.shoppingmall.controller.admin.product.util.ImageData;
 import com.nhnacademy.shoppingmall.controller.admin.product.util.ProductFile;
 import com.nhnacademy.shoppingmall.product.domain.Product;
+import com.nhnacademy.shoppingmall.product.domain.ProductDetailSection;
+import com.nhnacademy.shoppingmall.product.service.ProductDetailSectionService;
 import com.nhnacademy.shoppingmall.product.service.ProductService;
 
+import com.nhnacademy.shoppingmall.product.service.impl.ProductDetailSectionServiceImpl;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -30,6 +35,8 @@ public class AdminProductController {
 
     private final ProductService productService;
     private final CategoryService categoryService;
+    private final ProductDetailSectionService productDetailSectionService;
+    private final ProductDetailSectionFactory productDetailSectionFactory;
 
     @PostMapping("/deleteAction.do")
     public String deleteAction(@RequestParam("productId")int productId) {
@@ -65,13 +72,24 @@ public class AdminProductController {
     }
 
     @PostMapping("/registerAction.do")
-    public String registerAction(HttpSession session,
-                                 @RequestParam("productName")String productName,
+    public String registerAction(@RequestParam("productName")String productName,
                                  @RequestParam("productPrice")int productPrice,
                                  @RequestParam("productStock")int productStock,
                                  @RequestParam(value = "categoryIds", required = false) List<Integer> categoryIds,
                                  @RequestParam(value = "thumbImageFile", required = false) MultipartFile thumbImageFile,
-                                 @RequestParam(value = "detailImageFile",required = false) MultipartFile detailImageFile) {
+                                 @RequestParam(value = "detailImageFile",required = false) MultipartFile detailImageFile,
+
+                                 @RequestParam(value = "sectionName1", required = false) String sectionName1,
+                                 @RequestParam(value = "description1", required = false) String description1,
+                                 @RequestParam(value = "descriptionImage1", required = false) MultipartFile descriptionImage1,
+
+                                 @RequestParam(value = "sectionName2", required = false) String sectionName2,
+                                 @RequestParam(value = "description2", required = false) String description2,
+                                 @RequestParam(value = "descriptionImage2", required = false) MultipartFile descriptionImage2,
+
+                                 @RequestParam(value = "sectionName3", required = false) String sectionName3,
+                                 @RequestParam(value = "description3", required = false) String description3,
+                                 @RequestParam(value = "descriptionImage3", required = false) MultipartFile descriptionImage3) {
         try {
             ImageData thumbImageData = ProductFile.toBase64ImageData(thumbImageFile);
             ImageData detailImageData = ProductFile.toBase64ImageData(detailImageFile);
@@ -97,7 +115,20 @@ public class AdminProductController {
                     detailImage,
                     detailImageType
             );
-            productService.saveProduct(product, categoryIds);
+
+            int productId = productService.saveProduct(product, categoryIds);
+
+            List<SectionForm> sectionForms = List.of(
+                    new SectionForm(1, sectionName1, description1, descriptionImage1, null, null),
+                    new SectionForm(2, sectionName2, description2, descriptionImage2, null, null),
+                    new SectionForm(3, sectionName3, description3, descriptionImage3, null, null)
+            );
+
+            List<ProductDetailSection> sections =
+                    productDetailSectionFactory.buildSections(productId, sectionForms);
+
+            productDetailSectionService.replaceSections(productId,sections);
+
 
             return "redirect:/admin/product/list.do";
         } catch (Exception e) {
@@ -110,25 +141,45 @@ public class AdminProductController {
         model.addAttribute("product", productService.getProduct(productId));
         model.addAttribute("categories", categoryService.getCategories());
         model.addAttribute("selectedCategoryIds", productService.getCategoryIdsByProductId(productId));
-
+        model.addAttribute("detailSections", productDetailSectionService.getSectionsByProductId(productId));
         return "/admin/product/product_update";
     }
 
     @PostMapping("/updateAction.do")
     public String updateAction(HttpSession session,
-                               @RequestParam("productId")int productId,
-                               @RequestParam("productName")String productName,
-                               @RequestParam("productPrice")int productPrice,
-                               @RequestParam("productStock")int productStock,
-                               @RequestParam("existingThumbImage")String existingThumbImage,
-                               @RequestParam("existingThumbImageType")String existingThumbImageType,
-                               @RequestParam("existingDetailImage")String existingDetailImage,
-                               @RequestParam("existingDetailImageType")String existingDetailImageType,
-                               @RequestParam(value = "thumbImageFile", required = false)MultipartFile thumbImageFile,
-                               @RequestParam(value = "detailImageFile",required = false)MultipartFile detailImageFile,
-                               @RequestParam(value = "categoryIds", required = false) List<Integer> categoryIds) {
-        try {
+                               @RequestParam("productId") int productId,
+                               @RequestParam("productName") String productName,
+                               @RequestParam("productPrice") int productPrice,
+                               @RequestParam("productStock") int productStock,
+                               @RequestParam("existingThumbImage") String existingThumbImage,
+                               @RequestParam("existingThumbImageType") String existingThumbImageType,
+                               @RequestParam("existingDetailImage") String existingDetailImage,
+                               @RequestParam("existingDetailImageType") String existingDetailImageType,
+                               @RequestParam(value = "thumbImageFile", required = false) MultipartFile thumbImageFile,
+                               @RequestParam(value = "detailImageFile", required = false) MultipartFile detailImageFile,
+                               @RequestParam(value = "categoryIds", required = false) List<Integer> categoryIds,
 
+                               @RequestParam(value = "sectionName1", required = false) String sectionName1,
+                               @RequestParam(value = "description1", required = false) String description1,
+                               @RequestParam(value = "descriptionImage1", required = false) MultipartFile descriptionImage1,
+
+                               @RequestParam(value = "sectionName2", required = false) String sectionName2,
+                               @RequestParam(value = "description2", required = false) String description2,
+                               @RequestParam(value = "descriptionImage2", required = false) MultipartFile descriptionImage2,
+
+                               @RequestParam(value = "sectionName3", required = false) String sectionName3,
+                               @RequestParam(value = "description3", required = false) String description3,
+                               @RequestParam(value = "descriptionImage3", required = false) MultipartFile descriptionImage3,
+
+                               @RequestParam(value = "existingDescriptionImage1", required = false) String existingDescriptionImage1,
+                               @RequestParam(value = "existingDescriptionImageType1", required = false) String existingDescriptionImageType1,
+
+                               @RequestParam(value = "existingDescriptionImage2", required = false) String existingDescriptionImage2,
+                               @RequestParam(value = "existingDescriptionImageType2", required = false) String existingDescriptionImageType2,
+
+                               @RequestParam(value = "existingDescriptionImage3", required = false) String existingDescriptionImage3,
+                               @RequestParam(value = "existingDescriptionImageType3", required = false) String existingDescriptionImageType3) {
+        try {
             ImageData thumbImageData = ProductFile.toBase64ImageData(thumbImageFile);
             ImageData detailImageData = ProductFile.toBase64ImageData(detailImageFile);
 
@@ -137,14 +188,6 @@ public class AdminProductController {
 
             String detailImage = detailImageData != null ? detailImageData.getBase64Data() : existingDetailImage;
             String detailImageType = detailImageData != null ? detailImageData.getMimeType() : existingDetailImageType;
-
-            if (thumbImage == null) {
-                thumbImage = existingThumbImage;
-            }
-            if (detailImage == null) {
-                detailImage = existingDetailImage;
-            }
-
 
             if (categoryIds == null) {
                 categoryIds = new ArrayList<>();
@@ -163,9 +206,21 @@ public class AdminProductController {
 
             productService.updateProduct(product, categoryIds);
 
+            List<SectionForm> sectionForms = List.of(
+                    new SectionForm(1, sectionName1, description1, descriptionImage1, existingDescriptionImage1, existingDescriptionImageType1),
+                    new SectionForm(2, sectionName2, description2, descriptionImage2, existingDescriptionImage2, existingDescriptionImageType2),
+                    new SectionForm(3, sectionName3, description3, descriptionImage3, existingDescriptionImage3, existingDescriptionImageType3)
+            );
+
+            List<ProductDetailSection> sections =
+                    productDetailSectionFactory.buildSections(productId, sectionForms);
+
+            productDetailSectionService.replaceSections(productId, sections);
+
             return "redirect:/admin/product/list.do";
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
+
 }
