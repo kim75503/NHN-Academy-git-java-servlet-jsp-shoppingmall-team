@@ -134,9 +134,11 @@ public class OrderController {
         OrderStatus status = "ALL".equals(statusStr) ? null : OrderStatus.valueOf(statusStr);
         Page<Order> orderPage = orderService.getOrderList(user.getUserId(), status, page, 10);
 
+        long totalPage = (orderPage.getTotalCount() + 10 - 1) / 10;
         model.addAttribute("orderPage", orderPage);
         model.addAttribute("currentPage", page);
         model.addAttribute("currentStatus", statusStr);
+        model.addAttribute("totalPage", totalPage);
         return "shop/mypage/order_list";
     }
 
