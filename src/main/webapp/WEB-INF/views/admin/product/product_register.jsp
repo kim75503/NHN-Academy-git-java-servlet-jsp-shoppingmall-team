@@ -69,6 +69,60 @@
               </div>
             </div>
 
+            <div class="card border-0 shadow-sm mb-4">
+              <div class="card-body">
+                <h5 class="fw-bold mb-3">상단 설명</h5>
+                <div class="mb-3">
+                  <label class="form-label">섹션 이름</label>
+                  <input type="text" class="form-control" name="sectionName1" value="상단 설명">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">설명</label>
+                  <textarea class="form-control" name="description1" rows="4"></textarea>
+                </div>
+                <div>
+                  <label class="form-label">이미지</label>
+                  <input type="file" class="form-control" name="descriptionImage1">
+                </div>
+              </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+              <div class="card-body">
+                <h5 class="fw-bold mb-3">중단 설명</h5>
+                <div class="mb-3">
+                  <label class="form-label">섹션 이름</label>
+                  <input type="text" class="form-control" name="sectionName2" value="중단 설명">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">설명</label>
+                  <textarea class="form-control" name="description2" rows="4"></textarea>
+                </div>
+                <div>
+                  <label class="form-label">이미지</label>
+                  <input type="file" class="form-control" name="descriptionImage2">
+                </div>
+              </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+              <div class="card-body">
+                <h5 class="fw-bold mb-3">하단 설명</h5>
+                <div class="mb-3">
+                  <label class="form-label">섹션 이름</label>
+                  <input type="text" class="form-control" name="sectionName3" value="하단 설명">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">설명</label>
+                  <textarea class="form-control" name="description3" rows="4"></textarea>
+                </div>
+                <div>
+                  <label class="form-label">이미지</label>
+                  <input type="file" class="form-control" name="descriptionImage3">
+                </div>
+              </div>
+            </div>
+
             <div class="mb-3">
               <label for="thumbImageFile" class="form-label">썸네일 이미지</label>
               <input type="file"
@@ -99,5 +153,4 @@
       </div>
     </div>
   </div>
-
 </div>

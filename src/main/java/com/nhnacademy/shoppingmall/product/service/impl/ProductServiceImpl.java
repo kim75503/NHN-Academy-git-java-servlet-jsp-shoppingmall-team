@@ -6,7 +6,6 @@ import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
 import com.nhnacademy.shoppingmall.product.service.ProductService;
 import com.nhnacademy.shoppingmall.productcategory.repository.ProductCategoryRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +22,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    public void saveProduct(Product product, List<Integer> categoryIds) {
+    public int saveProduct(Product product, List<Integer> categoryIds) {
         validateCategoryIds(categoryIds);
 
         int productId = productRepository.saveAndGetId(product);
@@ -31,6 +30,7 @@ public class ProductServiceImpl implements ProductService {
         for (Integer categoryId : categoryIds) {
             productCategoryRepository.save(productId, categoryId);
         }
+        return productId;
     }
 
     @Override
