@@ -3,7 +3,6 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
 <div class="container py-5" style="min-height: 700px;">
-    <%-- 상단 헤더 --%>
     <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <h3 class="fw-bold mb-0">
             <i class="bi bi-bag-check me-2"></i>내 주문 내역
@@ -13,26 +12,26 @@
         </a>
     </div>
 
-        <div class="mb-4">
-            <ul class="nav nav-pills justify-content-center">
-                <li class="nav-item">
-                    <a class="nav-link ${empty currentStatus or currentStatus eq 'ALL' ? 'active' : ''}"
-                       href="?status=ALL">전체</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link ${currentStatus eq 'COMPLETED_PAYMENT' ? 'active' : ''}"
-                       href="?status=COMPLETED_PAYMENT">결제완료</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link ${currentStatus eq 'SHIPPING' ? 'active' : ''}"
-                       href="?status=SHIPPING">배송중</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link ${currentStatus eq 'CANCELED' ? 'active' : ''}"
-                       href="?status=CANCELED">취소내역</a>
-                </li>
-            </ul>
-        </div>
+    <div class="mb-4">
+        <ul class="nav nav-pills justify-content-center">
+            <li class="nav-item">
+                <a class="nav-link ${empty currentStatus or currentStatus eq 'ALL' ? 'active' : ''}"
+                   href="?status=ALL">전체</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link ${currentStatus eq 'COMPLETED_PAYMENT' ? 'active' : ''}"
+                   href="?status=COMPLETED_PAYMENT">결제완료</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link ${currentStatus eq 'SHIPPING' ? 'active' : ''}"
+                   href="?status=SHIPPING">배송중</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link ${currentStatus eq 'CANCELED' ? 'active' : ''}"
+                   href="?status=CANCELED">취소내역</a>
+            </li>
+        </ul>
+    </div>
 
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
@@ -49,7 +48,6 @@
                     </thead>
                     <tbody>
                     <c:choose>
-                        <%-- 주문 내역이 있는 경우 --%>
                         <c:when test="${not empty orderPage.content}">
                             <c:forEach var="order" items="${orderPage.content}">
                                 <tr>
@@ -57,7 +55,6 @@
                                         <span class="fw-bold text-primary">#${order.orderNumber}</span>
                                     </td>
                                     <td>
-                                            <%-- LocalDateTime 포맷팅 --%>
                                         <fmt:parseDate value="${order.orderedAt}" pattern="yyyy-MM-dd'T'HH:mm" var="parsedDate" type="both" />
                                         <fmt:formatDate value="${parsedDate}" pattern="yyyy-MM-dd HH:mm" />
                                     </td>
@@ -73,7 +70,7 @@
                                                 <span class="badge bg-warning text-dark">결제 대기</span>
                                             </c:when>
                                             <c:when test="${order.orderStatus == 'CANCELED'}">
-                                                <span class="badge bg-success">주문 취소</span>
+                                                <span class="badge bg-danger">주문 취소</span>
                                             </c:when>
                                             <c:otherwise>
                                                 <span class="badge bg-secondary">${order.orderStatus}</span>
@@ -89,8 +86,6 @@
                                 </tr>
                             </c:forEach>
                         </c:when>
-
-                        <%-- 주문 내역이 없는 경우 --%>
                         <c:otherwise>
                             <tr>
                                 <td colspan="5" class="text-center py-5">
@@ -107,25 +102,21 @@
         </div>
     </div>
 
-    <%-- 페이징 처리 --%>
-    <c:if test="${orderPage.totalCount > 1}">
+    <c:if test="${totalPage > 1}">
         <nav class="mt-4">
             <ul class="pagination justify-content-center">
-                    <%-- 이전 페이지 --%>
                 <li class="page-item ${currentPage == 1 ? 'disabled' : ''}">
-                    <a class="page-link" href="?page=${currentPage - 1}">이전</a>
+                    <a class="page-link" href="?page=${currentPage - 1}&status=${currentStatus}">이전</a>
                 </li>
 
-                    <%-- 페이지 번호 --%>
-                <c:forEach var="p" begin="1" end="${orderPage.totalCount}">
+                <c:forEach var="p" begin="1" end="${totalPage}">
                     <li class="page-item ${p == currentPage ? 'active' : ''}">
-                        <a class="page-link" href="?page=${p}">${p}</a>
+                        <a class="page-link" href="?page=${p}&status=${currentStatus}">${p}</a>
                     </li>
                 </c:forEach>
 
-                    <%-- 다음 페이지 --%>
-                <li class="page-item ${currentPage == orderPage.totalCount ? 'disabled' : ''}">
-                    <a class="page-link" href="?page=${currentPage + 1}">다음</a>
+                <li class="page-item ${currentPage == totalPage ? 'disabled' : ''}">
+                    <a class="page-link" href="?page=${currentPage + 1}&status=${currentStatus}">다음</a>
                 </li>
             </ul>
         </nav>

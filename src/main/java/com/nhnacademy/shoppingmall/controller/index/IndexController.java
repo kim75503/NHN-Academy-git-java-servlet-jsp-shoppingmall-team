@@ -1,15 +1,12 @@
 package com.nhnacademy.shoppingmall.controller.index;
 
-import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
-import com.nhnacademy.shoppingmall.common.mvc.controller.BaseController;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
-@RequestMapping(method = RequestMapping.Method.GET,value = {"/index.do"})
-public class IndexController implements BaseController {
-    @Override
-    public String execute(HttpServletRequest req, HttpServletResponse resp) {
+@Controller
+public class IndexController{
+    @GetMapping({"/", "index.do"})
+    public String welcome() {
         return "redirect:/product/list.do";
     }
 }

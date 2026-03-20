@@ -90,7 +90,7 @@
                                  style="height: 180px; overflow: hidden;">
                                 <c:choose>
                                     <c:when test="${not empty recommendedProduct.thumbImage}">
-                                        <img src="${pageContext.request.contextPath}/resources/uploads/${recommendedProduct.thumbImage}"
+                                        <img src="data:${recommendedProduct.thumbImageType};base64,${recommendedProduct.thumbImage}"
                                              alt="${recommendedProduct.productName}"
                                              class="img-fluid"
                                              style="height: 100%; width: 100%; object-fit: cover;">
@@ -150,7 +150,7 @@
                                  style="height: 260px; overflow: hidden;">
                                 <c:choose>
                                     <c:when test="${not empty product.thumbImage}">
-                                        <img src="${pageContext.request.contextPath}/resources/uploads/${product.thumbImage}"
+                                        <img src="data:${product.thumbImageType};base64,${product.thumbImage}"
                                              alt="${product.productName}"
                                              class="img-fluid"
                                              style="height: 100%; width: 100%; object-fit: cover;">

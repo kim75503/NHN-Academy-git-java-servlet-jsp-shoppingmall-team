@@ -5,20 +5,24 @@ import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
 import com.nhnacademy.shoppingmall.product.service.ProductService;
 import com.nhnacademy.shoppingmall.productcategory.repository.ProductCategoryRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+
+@Service
+@RequiredArgsConstructor
 public class ProductServiceImpl implements ProductService {
+
+
     private final ProductRepository productRepository;
     private final ProductCategoryRepository productCategoryRepository;
 
-    public ProductServiceImpl(ProductRepository productRepository,
-                              ProductCategoryRepository productCategoryRepository) {
-        this.productRepository = productRepository;
-        this.productCategoryRepository = productCategoryRepository;
-    }
-
     @Override
+    @Transactional
     public void saveProduct(Product product, List<Integer> categoryIds) {
         validateCategoryIds(categoryIds);
 
@@ -30,6 +34,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional
     public void updateProduct(Product product, List<Integer> categoryIds) {
         validateCategoryIds(categoryIds);
 
@@ -42,33 +47,39 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional
     public void deleteProduct(int productId) {
         productCategoryRepository.deleteByProductId(productId);
         productRepository.deleteById(productId);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Product getProduct(int productId) {
         return productRepository.findById(productId).orElse(null);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Product> getProducts(int page, int size) {
         int offset = (page - 1) * size;
         return productRepository.findAll(offset, size);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public long getTotalCount() {
         return productRepository.totalCount();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Integer> getCategoryIdsByProductId(int productId) {
         return productCategoryRepository.findCategoryIdsByProductId(productId);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Page<Product> getProductPage(int page, int size) {
         int offset = (page - 1) * size;
 
@@ -79,6 +90,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional
     public void updateProductStock(int productId, int stock) {
         if (stock < 0) {
             throw new IllegalArgumentException("재고는 0개 미만이 될 수 없습니다.");
@@ -87,11 +99,13 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Product> getProductsByIds(List<Integer> productIds) {
         return productRepository.getProductsByIds(productIds);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Page<Product> getProductPage(int page, int size, List<Integer> categoryIds) {
         int offset = (page - 1) * size;
 
@@ -110,6 +124,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Page<Product> getProductPage(int page, int size, List<Integer> categoryIds, String keyword){
         int offset = (page - 1) * size;
 
@@ -137,6 +152,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Product> getTopProductsByCategoryId(int categoryId, int limit) {
         return productRepository.findTopByCategoryId(categoryId,limit);
     }

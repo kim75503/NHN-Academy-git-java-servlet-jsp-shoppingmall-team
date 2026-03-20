@@ -1,6 +1,5 @@
 package com.nhnacademy.shoppingmall.order.repository.impl;
 
-import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.order.domain.OrderDetail;
 import com.nhnacademy.shoppingmall.order.repository.OrderDetailRepository;
 
@@ -10,13 +9,19 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import javax.sql.DataSource;
+import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.datasource.DataSourceUtils;
+import org.springframework.stereotype.Repository;
 
+@Repository
+@RequiredArgsConstructor
 public class OrderDetailRepositoryImpl implements OrderDetailRepository {
-
+    private final DataSource dataSource;
     @Override
     public int save(OrderDetail orderDetail) {
         String sql = "insert into Order_Details (order_id, product_id, quantity, unit_price) values (?, ?, ?, ?)";
-        Connection conn = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
 
         try (PreparedStatement psmt = conn.prepareStatement(sql)) {
             psmt.setLong(1, orderDetail.getOrderId());
@@ -27,13 +32,15 @@ public class OrderDetailRepositoryImpl implements OrderDetailRepository {
             return psmt.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
     }
 
     @Override
     public List<OrderDetail> findAllByOrderId(Long orderId) {
         String sql = "select * from Order_Details where order_id = ?";
-        Connection conn = DbConnectionThreadLocal.getConnection();
+        Connection conn = DataSourceUtils.getConnection(dataSource);
         List<OrderDetail> orderDetails = new ArrayList<>();
 
         try (PreparedStatement psmt = conn.prepareStatement(sql)) {
@@ -46,6 +53,8 @@ public class OrderDetailRepositoryImpl implements OrderDetailRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }finally {
+            DataSourceUtils.releaseConnection(conn, dataSource);
         }
         return orderDetails;
     }

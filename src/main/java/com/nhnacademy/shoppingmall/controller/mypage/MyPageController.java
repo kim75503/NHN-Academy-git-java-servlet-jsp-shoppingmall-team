@@ -1,17 +1,16 @@
 package com.nhnacademy.shoppingmall.controller.mypage;
 
-import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
-import com.nhnacademy.shoppingmall.common.mvc.controller.BaseController;
 import com.nhnacademy.shoppingmall.user.domain.User;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
 
-@RequestMapping(method = RequestMapping.Method.GET, value = "/mypage.do")
-public class MyPageController implements BaseController {
+@Controller
+public class MyPageController{
 
-    @Override
-    public String execute(HttpServletRequest req, HttpServletResponse resp) {
-        User user = (User) req.getSession().getAttribute("user");
+    @GetMapping("/mypage.do")
+    public String mypageVieww(HttpSession session) {
+        User user = (User) session.getAttribute("user");
         if (user == null) {
             return "redirect:/login.do";
         }
